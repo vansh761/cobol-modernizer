@@ -1,6 +1,7 @@
 """Offline tests for scripts/generate.py: Groq is replaced by a fake, so no
 network, no key, no cost. Verifies response cleanup, retry/backoff, error
 handling, and that the prompt never leaks golden outputs to the model."""
+import os as _os; _os.environ.setdefault("COBOL_MOD_TIMEOUT_SCALE", "6")  # slow machines: host Java may need >10s
 import email.message, io, json, os, sys, tempfile, urllib.error
 from pathlib import Path
 from unittest import mock
@@ -13,9 +14,11 @@ COBOL = ROOT / "samples/cobol/BonusCalc.cbl"
 GOLDEN = ROOT / "samples/cobol/golden_outputs.json"
 GOOD_JAVA = (ROOT / "samples/java/BonusCalc_v2_fixed.java").read_text()
 results = []
+FAILED = []
 
 def check(name, ok):
     print(("PASS" if ok else "FAIL"), name); results.append(ok)
+    if not ok: FAILED.append(name)
 
 def api_reply(content):
     return json.dumps({"choices": [{"message": {"content": content}}],
@@ -96,5 +99,5 @@ with mock.patch.dict(os.environ, {"GROQ_API_KEY": ""}):
     except SystemExit as e: ok = "GROQ_API_KEY" in str(e)
 check("missing key: clear message", ok)
 
-print("\nALL PASSED" if all(results) else "\nSOMETHING FAILED")
+print("\nALL PASSED" if all(results) else "\nSOMETHING FAILED: " + "; ".join(FAILED))
 sys.exit(0 if all(results) else 1)

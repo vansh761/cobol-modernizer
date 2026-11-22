@@ -1,6 +1,7 @@
 """Tests for scripts/gen_cases.py. The LLM is mocked; the COBOL is REAL
 (GnuCOBOL must be installed), so expected outputs come from the actual
 legacy binary exactly as in production use."""
+import os as _os; _os.environ.setdefault("COBOL_MOD_TIMEOUT_SCALE", "6")  # slow machines: host Java may need >10s
 import json, os, sys, tempfile
 from pathlib import Path
 from unittest import mock
@@ -13,8 +14,10 @@ COBOL = ROOT / "samples/cobol/BonusCalc.cbl"
 SEED = ROOT / "samples/cobol/golden_outputs.json"
 seed_cases = json.loads(SEED.read_text())["cases"]
 results = []
+FAILED = []
 def check(name, ok, extra=""):
     print(("PASS" if ok else "FAIL"), name, extra); results.append(bool(ok))
+    if not ok: FAILED.append(name)
 
 good = [  # valid, diverse: thresholds, rounding, typical
     ("1.00 00", "min-ish"), ("50000.00 01", "dup of a seed"), ("50000.00  01", "dup with extra spaces"),
@@ -138,5 +141,5 @@ with tempfile.TemporaryDirectory() as tmp:
     check("unparsable reply: raw text saved, clear message", ok)
 
 print("\n" + buf.getvalue())
-print("ALL PASSED" if all(results) else "SOMETHING FAILED")
+print("ALL PASSED" if all(results) else "SOMETHING FAILED: " + "; ".join(FAILED))
 sys.exit(0 if all(results) else 1)

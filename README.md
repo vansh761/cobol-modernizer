@@ -64,6 +64,30 @@ salary threshold. Only running it against the real legacy program's
 actual output catches that. Milestone 1 proves that check works, by hand,
 before a single dollar is spent on an LLM call.
 
+## The self-correction loop (M4)
+
+```mermaid
+flowchart TD
+    S([start]) --> G[generate]
+    G --> V["validate_dev<br/>(Docker sandbox)"]
+    V -- all dev cases pass --> H["holdout_check<br/>(never shown to the model)"]
+    V -- "fail, attempts left" --> R["repair<br/>(compile errors, or real-vs-actual output diff)"]
+    R --> V
+    V -- "fail, out of attempts" --> X[give_up]
+    H --> E([end])
+    X --> E
+```
+
+- **Feedback comes only from the dev set**: javac errors, or the real COBOL output beside the model's output with the first differing character marked.
+- **The holdout set is scored once**, only after dev passes, and nothing exclusive to it is ever sent to the model. A model that memorizes dev answers passes dev and then fails holdout; the outcome `dev_passed_holdout_failed` records exactly that.
+- Every attempt is logged to `samples/java/generated/<Program>_loop_trace.json` (tokens, latency, failing cases, suspected hard-coding).
+
+```bash
+sudo apt-get install -y python3-venv
+python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
+python3 scripts/loop.py samples/cobol/BonusCalc.cbl
+```
+
 ## Setup
 
 ```bash
@@ -83,6 +107,6 @@ entirely local and free.
 - [x] **M1** — Core loop, no LLM: AST/compile validation + Docker sandbox + golden-output diffing, proven by hand
 - [x] **M2** — LLM generation, single pass (Groq free tier). Attempt 1 compiled but failed 0/5: the model changed a string literal (`"SALARY="` → `"SALARY= "`) and justified it with a false claim about COBOL's DISPLAY. Business logic was correct; only behavioral diffing against real COBOL output caught it.
 - [x] **M3** — Automated test generation grounded in real COBOL: an LLM proposes inputs (never sees outputs), the compiled legacy program produces the expected outputs, cases are split into dev / held-out sets, and legacy quirks (e.g. silent PIC overflow) are quarantined for a human decision
-- [ ] **M4** — Self-correction loop (LangGraph) — the "1%" differentiator
+- [ ] **M4** — Self-correction loop (LangGraph): built and tested with scripted LLMs (26 checks, incl. mutation-tested holdout isolation); first real-model run pending
 - [ ] **M5** — Stress test on real COBOL samples + benchmark numbers
 - [ ] **M6** — Polish + final README

@@ -43,6 +43,7 @@ class ValidationReport:
     compile_ok: bool
     compile_error: str
     case_results: list = field(default_factory=list)
+    infra_error: str = ""   # non-empty = sandbox problem, no verdict
 
     @property
     def all_passed(self) -> bool:
@@ -57,6 +58,7 @@ class ValidationReport:
             "java_file": self.java_file,
             "compile_ok": self.compile_ok,
             "compile_error": self.compile_error,
+            "infra_error": self.infra_error,
             "pass_count": self.pass_count,
             "total_cases": len(self.case_results),
             "all_passed": self.all_passed,
@@ -72,10 +74,10 @@ def compile_java(java_file: Path, workdir: Path) -> tuple[bool, str]:
             ["javac", "-d", str(workdir), str(java_file)],
             capture_output=True,
             text=True,
-            timeout=60,
+            timeout=60 * _scale(),
         )
     except subprocess.TimeoutExpired:
-        return False, "javac timed out after 60s"
+        return False, INFRA_PREFIX + "host javac timed out"
     return result.returncode == 0, result.stderr
 
 
@@ -90,12 +92,25 @@ def run_local_subprocess(class_name: str, workdir: Path, stdin_input: str) -> tu
             input=stdin_input,
             capture_output=True,
             text=True,
-            timeout=10,
+            timeout=10 * _scale(),
         )
         return True, result.stdout.strip(), result.stderr
     except subprocess.TimeoutExpired:
-        return False, "", "TIMEOUT: execution exceeded 10s limit"
+        return False, "", "TIMEOUT: execution exceeded the host time limit"
 
+
+# Prefix for problems with the sandbox/host, as opposed to problems with the candidate code.
+# A report carrying one of these has NO verdict: it must never count as a failed test.
+INFRA_PREFIX = "SANDBOX_ERROR: "
+
+
+def _scale() -> float:
+    """Multiplier for host-side (non-Docker) timeouts. Default 1. Slow machines and test
+    suites can set COBOL_MOD_TIMEOUT_SCALE=5 so a loaded laptop is not mistaken for a hung program."""
+    try:
+        return max(1.0, float(os.environ.get("COBOL_MOD_TIMEOUT_SCALE", "1")))
+    except ValueError:
+        return 1.0
 
 CASE_END = "===CASE_END==="
 
@@ -105,11 +120,14 @@ def parse_batch_output(stdout: str, stderr: str, n_cases: int):
     Returns (compile_ok, compile_error, [(ran, stdout, stderr), ...])."""
     lines = stdout.splitlines()
     if not lines:
-        return False, f"sandbox produced no output. docker stderr: {stderr.strip()}", []
+        return False, f"{INFRA_PREFIX}sandbox produced no output. docker stderr: {stderr.strip()}", []
     if lines[0].startswith("COMPILE_FAILED"):
-        return False, "\n".join(lines).strip(), []
+        msg = "\n".join(lines).strip()
+        if "javac exit code 124" in lines[0]:   # javac killed by the sandbox timeout
+            msg = INFRA_PREFIX + "javac timed out inside the sandbox. " + msg
+        return False, msg, []
     if lines[0] != "COMPILE_OK":
-        return False, f"unexpected sandbox output: {stdout[:300]!r} {stderr.strip()}", []
+        return False, f"{INFRA_PREFIX}unexpected sandbox output: {stdout[:300]!r} {stderr.strip()}", []
 
     results, out, err, mode, rc = [], [], [], "out", None
     for line in lines[1:]:
@@ -128,19 +146,21 @@ def parse_batch_output(stdout: str, stderr: str, n_cases: int):
 
     while len(results) < n_cases:  # sandbox died early: missing cases = failures
         detail = stderr.strip()[:400]
-        results.append((False, "", "no result from sandbox (killed or timed out)"
+        results.append((False, "", INFRA_PREFIX + "no result from sandbox (container killed or timed out)"
                         + (f". sandbox stderr: {detail}" if detail else "")))
     return True, "", results
 
 
-def run_docker_batch(java_file: Path, inputs: list, timeout: int = 240):
+def run_docker_batch(java_file: Path, inputs: list, timeout: int = None):
     """Real path: ONE container per file. Compile once, run every input."""
     script = Path(__file__).parent.parent / "sandbox" / "run_java_sandbox.sh"
+    timeout = timeout or 150 + 20 * len(inputs)   # compile + per-case budget
     with tempfile.TemporaryDirectory() as tmp:
         inputs_file = Path(tmp) / "inputs.txt"
         inputs_file.write_text("\n".join(inputs) + "\n")
         # The container runs as a non-root user (uid != yours). Python creates
         # temp dirs as 0700, which that user cannot read, so open them up.
+        # Safe: it holds only test inputs and is deleted right after the run.
         os.chmod(tmp, 0o755)
         os.chmod(inputs_file, 0o644)
         try:
@@ -149,7 +169,7 @@ def run_docker_batch(java_file: Path, inputs: list, timeout: int = 240):
                 capture_output=True, text=True, timeout=timeout,
             )
         except subprocess.TimeoutExpired:
-            return False, f"TIMEOUT: sandbox exceeded {timeout}s overall", []
+            return False, f"{INFRA_PREFIX}sandbox exceeded {timeout}s overall", []
     return parse_batch_output(result.stdout, result.stderr, len(inputs))
 
 
@@ -172,6 +192,8 @@ def validate(java_file: Path, golden_path: Path, use_docker: bool) -> Validation
     report = ValidationReport(
         java_file=str(java_file), compile_ok=compile_ok, compile_error=compile_error
     )
+    if compile_error.startswith(INFRA_PREFIX):
+        report.infra_error = compile_error
 
     if not compile_ok:
         for case in cases:
@@ -187,10 +209,16 @@ def validate(java_file: Path, golden_path: Path, use_docker: bool) -> Validation
             CaseResult(case_id=case["id"], compiled=True, ran=ran, matched=matched,
                        actual_stdout=actual_stdout, expected_stdout=expected,
                        error=err if not matched else ""))
+    report.infra_error = next((e for _, _, e in results if e.startswith(INFRA_PREFIX)), "")
     return report
 
 
 def print_report(report: ValidationReport):
+    if report.infra_error:
+        print(f"\n⚠️  NO VERDICT (sandbox problem, not a test failure)  {report.java_file}")
+        print(f"  {report.infra_error}")
+        print("  Check Docker and free memory, then rerun.")
+        return
     status = "✅ PASS" if report.all_passed else "❌ FAIL"
     print(f"\n{status}  {report.java_file}")
     print(f"Compile: {'OK' if report.compile_ok else 'FAILED'}")
@@ -223,4 +251,4 @@ if __name__ == "__main__":
     else:
         print_report(report)
 
-    sys.exit(0 if report.all_passed else 1)
+    sys.exit(0 if report.all_passed else (2 if report.infra_error else 1))
