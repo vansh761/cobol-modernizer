@@ -8,3 +8,4 @@ __pycache__/
 # compiled COBOL binary (build it yourself with cobc -x)
 samples/cobol/BonusCalc
 *:Zone.Identifier
+*:Zone.Identifier
