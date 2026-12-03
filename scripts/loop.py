@@ -28,6 +28,7 @@ Usage:
 import argparse
 import json
 import os
+import re
 import sys
 import time
 from dataclasses import dataclass
@@ -54,7 +55,7 @@ COBOL program:
 
 {cobol_source}
 
-Your previous Java (class {old_class}):
+Your previous Java (shown with the class name `{class_name}`, which your new file must also use):
 
 {prev_code}
 
@@ -105,6 +106,14 @@ def diff_hint(expected: str, actual: str) -> str:
     return "outputs differ only in surrounding whitespace"
 
 
+def first_diff_pair(expected: str, actual: str):
+    exp, act = expected.splitlines(), actual.splitlines()
+    for e, a in zip(exp, act):
+        if e != a:
+            return e, a
+    return (exp[0] if exp else ""), (act[0] if act else "")
+
+
 def build_feedback(report, case_inputs: dict, max_cases: int = 4) -> str:
     if not report.compile_ok:
         return "The Java file did not compile. javac said:\n" + report.compile_error.strip()[:3000]
@@ -115,6 +124,8 @@ def build_feedback(report, case_inputs: dict, max_cases: int = 4) -> str:
         lines.append(f"\nInput: {case_inputs.get(c.case_id, '?')}")
         if not c.ran:
             lines.append(f"  Your program did not finish normally: {c.error}")
+            if "Could not find or load main class" in c.error:
+                lines.append("  Hint: the file must declare a class with exactly the name in this error, containing main().")
             continue
         lines.append("  Real COBOL output:")
         lines += [f"    |{l}|" for l in c.expected_stdout.splitlines()]
@@ -198,8 +209,9 @@ def make_graph(d: Deps):
         messages = [
             {"role": "system", "content": generate.SYSTEM_PROMPT.replace("{class_name}", class_name)},
             {"role": "user", "content": REPAIR_PROMPT.format(
-                cobol_source=d.cobol_source, old_class=prev_class, class_name=class_name,
-                prev_code=state["java_code"], feedback=state["feedback"])}]
+                cobol_source=d.cobol_source, class_name=class_name,
+                prev_code=re.sub(rf"\b{re.escape(prev_class)}\b", class_name, state["java_code"]),
+                feedback=state["feedback"])}]
         temperature = min(0.1 + 0.15 * (attempt - 1), 0.5)  # nudge off a repeated wrong answer
         resp = d.llm(messages, temperature)
         _, code, notes, path = write_attempt(attempt, resp["text"])
@@ -209,10 +221,12 @@ def make_graph(d: Deps):
                 "history": state["history"] + [entry]}
 
     def validate_node(state):
+        t_val = time.time()
         report, tries = checked(Path(state["java_path"]), d.golden_dev)
         history = [dict(e) for e in state["history"]]
         e = history[-1]
         e["validation_tries"] = tries
+        e["validation_s"] = round(time.time() - t_val, 1)
         if report.infra_error:
             e["infra_error"] = report.infra_error[:300]
             print(f"  attempt {e['attempt']} ({e['kind']}): NO VERDICT, sandbox failed: "
@@ -226,9 +240,18 @@ def make_graph(d: Deps):
             e["compile_error"] = report.compile_error.strip()[:500]
         feedback = "" if report.all_passed else build_feedback(report, case_inputs)
         e["feedback_chars"] = len(feedback)
+        failed_ran = [c for c in report.case_results if report.compile_ok and not c.matched and c.ran]
+        if failed_ran:
+            c0 = failed_ran[0]
+            e["first_failure"] = {"case_id": c0.case_id, "input": case_inputs.get(c0.case_id),
+                                  "expected": c0.expected_stdout[:300], "actual": c0.actual_stdout[:300]}
         status = "compile FAILED" if not report.compile_ok else f"dev {e['dev_passed']}/{e['dev_total']}"
         flag = "  [!] dev inputs/outputs appear literally in the code" if e["suspected_hardcoding"] else ""
-        print(f"  attempt {e['attempt']} ({e['kind']}): {status}{flag}", flush=True)
+        print(f"  attempt {e['attempt']} ({e['kind']}): {status}{flag}  [validated in {e['validation_s']}s]", flush=True)
+        if "first_failure" in e:
+            ff = e["first_failure"]
+            pe, pa = first_diff_pair(ff["expected"], ff["actual"])
+            print(f"      e.g. input {ff['input']!r}: expected |{pe}| got |{pa}|", flush=True)
         return {"feedback": feedback, "history": history}
 
     def route_after_validate(state):
@@ -241,15 +264,17 @@ def make_graph(d: Deps):
         return "repair"
 
     def holdout_node(state):
+        t_val = time.time()
         report, tries = checked(Path(state["java_path"]), d.golden_holdout)
+        val_s = round(time.time() - t_val, 1)
         if report.infra_error:
             print(f"  holdout: NO VERDICT, sandbox failed: {report.infra_error[:110]}", flush=True)
             return {"holdout_result": {"infra_error": report.infra_error[:300], "validation_tries": tries},
                     "status": "infra_error"}
         result = {"passed": report.pass_count, "total": len(report.case_results),
-                  "compile_ok": report.compile_ok, "validation_tries": tries,
+                  "compile_ok": report.compile_ok, "validation_tries": tries, "validation_s": val_s,
                   "failing_cases": [c.case_id for c in report.case_results if not c.matched]}
-        print(f"  holdout (never shown to the model): {result['passed']}/{result['total']}", flush=True)
+        print(f"  holdout (never shown to the model): {result['passed']}/{result['total']}  [validated in {val_s}s]", flush=True)
         return {"holdout_result": result,
                 "status": "success" if report.all_passed else "dev_passed_holdout_failed"}
 
@@ -275,20 +300,34 @@ def make_graph(d: Deps):
 def run_loop(d: Deps, model: str = "") -> dict:
     app = make_graph(d)
     t0 = time.time()
-    final = app.invoke({"attempt": 0, "history": []}, {"recursion_limit": 60})
-    hist = final["history"]
+    last, error = {"attempt": 0, "history": []}, None
+    try:
+        for st in app.stream({"attempt": 0, "history": []}, {"recursion_limit": 60}, stream_mode="values"):
+            last = st
+    except BaseException as e:   # LLM client exits (SystemExit), Ctrl-C, or a bug: keep what we have
+        error = e
+    final = dict(last)
+    if error is not None:
+        final["status"] = ("llm_error" if isinstance(error, SystemExit)
+                           else "interrupted" if isinstance(error, KeyboardInterrupt) else "crashed")
+    hist = final.get("history", [])
     trace = {
         "source": d.base, "model": model, "max_attempts": d.max_attempts,
         "dev_set": str(d.golden_dev), "holdout_set": str(d.golden_holdout),
         "seeded_from": str(d.start_java) if d.start_java else None,
-        "outcome": final["status"], "attempts_used": final["attempt"],
+        "outcome": final["status"], "attempts_used": final.get("attempt", 0),
+        "error": str(error)[:500] if error is not None else None,
         "holdout": final.get("holdout_result"),
         "tokens_total": sum((e.get("prompt_tokens") or 0) + (e.get("completion_tokens") or 0) for e in hist),
         "wall_time_s": round(time.time() - t0, 1), "attempts": hist,
     }
+    d.out_dir.mkdir(parents=True, exist_ok=True)
     path = d.out_dir / f"{d.base}_loop_trace.json"
     path.write_text(json.dumps(trace, indent=2) + "\n")
     final["trace_path"] = str(path)
+    if error is not None:
+        print(f"\nRun aborted ({final['status']}). Partial trace saved: {path}", flush=True)
+        raise error
     return final
 
 
@@ -297,7 +336,7 @@ def run_loop(d: Deps, model: str = "") -> dict:
 def groq_llm(model: str, key: str):
     def llm(messages, temperature):
         t0 = time.time()
-        resp = generate.call_groq(messages, model, key, max_tokens=6000, temperature=temperature)
+        resp = generate.call_groq(messages, model, key, max_tokens=generate.fit_max_tokens(messages), temperature=temperature)
         choice = resp["choices"][0]
         return {"text": choice["message"]["content"] or "", "usage": resp.get("usage", {}),
                 "finish_reason": choice.get("finish_reason"), "latency": time.time() - t0}
@@ -313,6 +352,8 @@ def main():
     ap.add_argument("--max-attempts", type=int, default=4)
     ap.add_argument("--start-from", type=Path, help="start from an existing Java attempt (e.g. a previous failing "
                     "one) instead of generating attempt 1; the loop then repairs it with real feedback")
+    ap.add_argument("--warm", action="store_true", help="reuse ONE sandbox container for the whole run "
+                    "(much faster on slow disks; see scripts/sandbox.py for the isolation trade-off)")
     ap.add_argument("--local", action="store_true", help="validate with host javac instead of Docker (dev only)")
     ap.add_argument("--graph", action="store_true", help="print the state machine as Mermaid and exit")
     args = ap.parse_args()
@@ -332,9 +373,19 @@ def main():
              golden_dev=args.dev, golden_holdout=args.holdout, max_attempts=args.max_attempts,
              llm=groq_llm(model, key), start_java=args.start_from,
              check=lambda p, g: validate.validate(p, g, use_docker=not args.local))
-    print(f"Migrating {args.cobol_file.name} with {model} (max {args.max_attempts} attempts, "
-          f"{'host javac' if args.local else 'Docker sandbox'})")
-    final = run_loop(d, model)
+    mode = "host javac" if args.local else ("Docker sandbox, warm" if args.warm else "Docker sandbox")
+    print(f"Migrating {args.cobol_file.name} with {model} (max {args.max_attempts} attempts, {mode})")
+    ws = None
+    if args.warm and not args.local:
+        import sandbox
+        ws = sandbox.WarmSandbox()
+        validate.set_warm_sandbox(ws)
+    try:
+        final = run_loop(d, model)
+    finally:
+        if ws is not None:
+            validate.set_warm_sandbox(None)
+            ws.close()
     hr = final.get("holdout_result")
     print(f"\nOutcome: {final['status']} after {final['attempt']} attempt(s)"
           + (f"; held-out {hr['passed']}/{hr['total']}" if hr and "passed" in hr else ""))

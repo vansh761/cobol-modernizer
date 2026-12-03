@@ -131,6 +131,42 @@ check("S: repair prompt carries real feedback computed from the seeded code", "f
 check("S: trace records where attempt 1 came from", trace["seeded_from"] == str(seed_file) and trace["attempts"][0]["seeded_from"] == str(seed_file))
 check("S: seeded code was normalized to the attempt-1 class name", "public class BonusCalc_loop_a1" in (out / "BonusCalc_loop_a1.java").read_text())
 
+# R: robustness
+import contextlib, io
+n = {"i": 0}
+def dying_llm(messages, temperature):
+    n["i"] += 1
+    if n["i"] == 2: raise SystemExit("Groq API error 413: too big")
+    return {"text": fenced(BUGGY), "usage": {"prompt_tokens": 10, "completion_tokens": 20}, "latency": 0.1, "finish_reason": "stop"}
+dcrash = loop.Deps(cobol_text, "BonusCalc", tmp / "crash", tmp / "dev.json", tmp / "hold.json", 4, dying_llm, host_check)
+raised = None
+with contextlib.redirect_stdout(io.StringIO()):
+    try: loop.run_loop(dcrash, "fake-model")
+    except SystemExit as e: raised = str(e)
+trace_file = tmp / "crash" / "BonusCalc_loop_trace.json"
+tr = json.loads(trace_file.read_text()) if trace_file.exists() else {"outcome": "NO TRACE FILE WRITTEN", "error": "", "attempts": []}
+check("R1: an LLM failure still propagates its message", raised is not None and "413" in raised)
+check("R1: partial trace saved with outcome llm_error and the error text", tr["outcome"] == "llm_error" and "413" in tr["error"])
+check("R1: completed attempts survive in the trace", len(tr["attempts"]) == 1 and tr["attempts"][0]["compile_ok"] and tr["attempts"][0]["dev_passed"] == 0)
+
+final, calls, temps, trace, out = scenario("firstfail", [fenced(BUGGY), fenced(GOOD)])
+ff = trace["attempts"][0].get("first_failure", {})
+check("R2: trace records the first failing case with expected and actual", ff.get("expected") and ff.get("actual") and ff["expected"] != ff["actual"] and ff.get("input"))
+check("R2: a passing attempt has no first_failure", "first_failure" not in trace["attempts"][1])
+check("R2: every validation is timed", all(isinstance(a["validation_s"], float) for a in trace["attempts"]) and isinstance(trace["holdout"]["validation_s"], float))
+check("R3: repair prompt shows the previous code under the NEW class name",
+      "class BonusCalc_loop_a2" in calls[1][1]["content"] and "BonusCalc_loop_a1" not in calls[1][1]["content"])
+
+rep = validate.ValidationReport(java_file="x", compile_ok=True, compile_error="", case_results=[
+    validate.CaseResult(case_id="c1", compiled=True, ran=False, matched=False, error="Error: Could not find or load main class Foo")])
+fb = loop.build_feedback(rep, {"c1": "1 2"})
+check("R4: feedback explains 'could not find main class'", "Hint: the file must declare a class" in fb and "Foo" in fb)
+
+weird = GOOD.replace("BonusCalc_v2_fixed", "Whatever").replace("public class Whatever", "final class Whatever")
+final, calls, temps, trace, out = scenario("weirdclass", [fenced(weird)])
+check("R5: a non-public, wrongly named class is fixed deterministically and passes",
+      final["status"] == "success" and any("renamed class Whatever" in x for x in trace["attempts"][0]["normalizations"]))
+
 # E: the graph structure is what the README will claim
 app = loop.make_graph(loop.Deps(cobol_text, "X", tmp, tmp / "dev.json", tmp / "hold.json", 1, None, None))
 mermaid = app.get_graph().draw_mermaid()

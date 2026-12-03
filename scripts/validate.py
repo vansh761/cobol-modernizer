@@ -151,10 +151,27 @@ def parse_batch_output(stdout: str, stderr: str, n_cases: int):
     return True, "", results
 
 
+_WARM = None   # optional warm sandbox (scripts/sandbox.py); None = cold path
+
+
+def set_warm_sandbox(ws):
+    """Route Docker-mode validation through one reusable container (or None to go back)."""
+    global _WARM
+    _WARM = ws
+
+
 def run_docker_batch(java_file: Path, inputs: list, timeout: int = None):
-    """Real path: ONE container per file. Compile once, run every input."""
+    """Real path: ONE container per file (cold) or one per run (warm). Compile once, run every input."""
     script = Path(__file__).parent.parent / "sandbox" / "run_java_sandbox.sh"
     timeout = timeout or 150 + 20 * len(inputs)   # compile + per-case budget
+    if _WARM is not None:
+        try:
+            out, err, status = _WARM.run_job(java_file, inputs, timeout)
+        except Exception as e:   # container could not start, docker missing, ...
+            return False, f"{INFRA_PREFIX}warm sandbox unavailable: {e}", []
+        if status == "timeout":
+            return False, f"{INFRA_PREFIX}sandbox exceeded {timeout}s overall", []
+        return parse_batch_output(out, err, len(inputs))
     with tempfile.TemporaryDirectory() as tmp:
         inputs_file = Path(tmp) / "inputs.txt"
         inputs_file.write_text("\n".join(inputs) + "\n")

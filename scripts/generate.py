@@ -70,6 +70,25 @@ def _request(path: str, key: str, payload: dict | None = None, timeout: int = 90
         return json.loads(resp.read().decode())
 
 
+def _tpm_limit() -> int:
+    try:
+        return int(os.environ.get("GROQ_TPM_LIMIT", "8000"))
+    except ValueError:
+        return 8000
+
+
+def fit_max_tokens(messages: list, want: int = 6000, floor: int = 1024, reserve: int = 300) -> int:
+    """Groq counts prompt tokens + the reply budget (max_tokens) against the per-minute limit
+    and rejects oversized requests outright (HTTP 413). Size the reply budget to fit.
+    Prompt size is estimated at ~3 characters per token, which over-estimates code (safe side)."""
+    est_prompt = sum(len(m["content"]) for m in messages) // 3 + 50
+    room = _tpm_limit() - reserve - est_prompt
+    if room < floor:
+        sys.exit(f"This prompt (~{est_prompt} tokens) leaves no room for a reply under your Groq per-minute "
+                 f"token limit ({_tpm_limit()}). If your limit is higher, set GROQ_TPM_LIMIT; otherwise shorten the input.")
+    return min(want, room)
+
+
 def call_groq(messages: list, model: str, key: str, max_retries: int = 5, max_tokens: int = 4096,
               temperature: float = 0.1) -> dict:
     """Chat completion with backoff on 429 (the free tier rate-limits hard)."""
@@ -93,6 +112,10 @@ def call_groq(messages: list, model: str, key: str, max_retries: int = 5, max_to
                          "Wait a minute and rerun, or try another model via GROQ_MODEL.")
             if e.code == 401:
                 sys.exit("Groq rejected the API key (401). Regenerate it at console.groq.com/keys.")
+            if e.code == 413:
+                sys.exit("Groq says this request is too large for your per-minute token limit: " + body + "\n"
+                         f"Replies are sized to fit GROQ_TPM_LIMIT (currently {_tpm_limit()}). Check your real limit at "
+                         "console.groq.com/settings/limits and set GROQ_TPM_LIMIT to match.")
             if e.code in (400, 404):
                 sys.exit(f"Groq says the request/model is invalid ({e.code}): {body}\n"
                          f"Model used: {model}. Run with --list-models and set GROQ_MODEL.")
@@ -120,18 +143,39 @@ def extract_java(text: str) -> str:
     return (text[m.start():] if m else text).strip() + "\n"
 
 
+_CLASS_DECL = re.compile(r"^([ \t]*)(?:(?:public|final|abstract|strictfp)\s+)*class\s+(\w+)", re.MULTILINE)
+
+
+def _main_class_name(code: str):
+    """The class that contains main(): the last class declaration before `void main(`,
+    preferring top-level (column 0) declarations over nested ones."""
+    main = re.search(r"\bvoid\s+main\s*\(", code)
+    if not main:
+        return None
+    decls = [m for m in _CLASS_DECL.finditer(code) if m.start() < main.start()]
+    if not decls:
+        return None
+    top = [m for m in decls if m.group(1) == ""]
+    return (top or decls)[-1].group(2)
+
+
 def normalize_java(code: str, class_name: str):
-    """Drop `package` lines (the sandbox compiles in the default package) and
-    force the public class name to match the filename. Returns (code, notes)."""
+    """Drop `package` lines (the sandbox compiles in the default package) and make the class
+    that holds main() match the filename, whatever its modifiers (public, final, none).
+    Returns (code, notes)."""
     notes = []
     if re.search(r"^\s*package\s+[\w.]+\s*;", code, re.MULTILINE):
         code = re.sub(r"^\s*package\s+[\w.]+\s*;\s*\n?", "", code, flags=re.MULTILINE)
         notes.append("removed package statement")
-    m = re.search(r"public\s+(?:final\s+)?class\s+(\w+)", code)
-    if m and m.group(1) != class_name:
-        old = m.group(1)
+    old = _main_class_name(code)
+    if old is None:
+        m = re.search(r"public\s+(?:final\s+)?class\s+(\w+)", code)
+        old = m.group(1) if m else None
+    if old and old != class_name:
         code = re.sub(rf"\b{re.escape(old)}\b", class_name, code)
         notes.append(f"renamed class {old} -> {class_name}")
+    if not re.search(rf"\bclass\s+{re.escape(class_name)}\b", code):
+        notes.append(f"WARNING: no class named {class_name} found")
     return code, notes
 
 

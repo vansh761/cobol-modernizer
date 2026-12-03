@@ -204,7 +204,7 @@ def main():
                 examples="\n".join(seed_inputs), n=args.n)},
         ]
         print(f"Asking {model} for {args.n} candidate inputs ...")
-        resp = generate.call_groq(messages, model, key, max_tokens=6000)
+        resp = generate.call_groq(messages, model, key, max_tokens=generate.fit_max_tokens(messages))
         choice = resp["choices"][0]
         if choice.get("finish_reason") == "length":
             sys.exit("The model's reply was cut off (token limit). Lower --n and retry.")

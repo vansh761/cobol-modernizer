@@ -88,6 +88,12 @@ python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
 python3 scripts/loop.py samples/cobol/BonusCalc.cbl
 ```
 
+Flags: `--start-from FILE` begins from an existing attempt (for example a previously failing one) so recovery can be demonstrated on a real failure; `--warm` reuses one sandbox container for the whole run; `--local` validates with host javac (development only).
+
+**Sandbox modes and the isolation trade-off.** Default (cold): every validation runs in a fresh container (no network, read-only root, non-root user, dropped capabilities, memory/CPU/PID caps). `--warm`: one container per loop run, reused through `docker exec`, with the same flags and *no host directories mounted* (job files stream in over stdin). The cost is that consecutive jobs within one run share a container, so after every job all stray processes are killed and the job directory is wiped; a new run always gets a new container. Warm mode exists because on a slow disk creating and removing a container cost about 20 s each while `docker exec` cost about 0.1 s.
+
+**An incident worth knowing about.** An early run reported a held-out score of 0/11 and "caught overfitting". The generated code actually passed 11/11: the sandbox had timed out and the validator counted that as failed tests. The loop now separates sandbox failures from test failures. They are retried once and otherwise reported as `infra_error` (no verdict), never as a failure of the code.
+
 ## Setup
 
 ```bash
@@ -107,6 +113,6 @@ entirely local and free.
 - [x] **M1** — Core loop, no LLM: AST/compile validation + Docker sandbox + golden-output diffing, proven by hand
 - [x] **M2** — LLM generation, single pass (Groq free tier). Attempt 1 compiled but failed 0/5: the model changed a string literal (`"SALARY="` → `"SALARY= "`) and justified it with a false claim about COBOL's DISPLAY. Business logic was correct; only behavioral diffing against real COBOL output caught it.
 - [x] **M3** — Automated test generation grounded in real COBOL: an LLM proposes inputs (never sees outputs), the compiled legacy program produces the expected outputs, cases are split into dev / held-out sets, and legacy quirks (e.g. silent PIC overflow) are quarantined for a human decision
-- [ ] **M4** — Self-correction loop (LangGraph): built and tested with scripted LLMs (26 checks, incl. mutation-tested holdout isolation); first real-model run pending
+- [x] **M4** — Self-correction loop (LangGraph) with a held-out set. Real run: a failing LLM attempt (0/12 dev cases) was repaired in one iteration to 12/12 dev and 11/11 held-out (trace: `samples/java/generated/seeded/`). One program so far; benchmark numbers come in M5.
 - [ ] **M5** — Stress test on real COBOL samples + benchmark numbers
 - [ ] **M6** — Polish + final README

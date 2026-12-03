@@ -16,8 +16,8 @@ GOOD_JAVA = (ROOT / "samples/java/BonusCalc_v2_fixed.java").read_text()
 results = []
 FAILED = []
 
-def check(name, ok):
-    print(("PASS" if ok else "FAIL"), name); results.append(ok)
+def check(name, ok, extra=""):
+    print(("PASS" if ok else "FAIL"), name, extra); results.append(bool(ok))
     if not ok: FAILED.append(name)
 
 def api_reply(content):
@@ -98,6 +98,44 @@ with mock.patch.dict(os.environ, {"GROQ_API_KEY": ""}):
     try: generate.get_api_key(); ok = False
     except SystemExit as e: ok = "GROQ_API_KEY" in str(e)
 check("missing key: clear message", ok)
+
+
+# ---- normalize_java: whatever modifiers the model used, the class holding main() gets the filename
+M = "{ public static void main(String[] a) { System.out.println(1); } }"
+for label, src in {"public class": "public class Old " + M, "final class (a failure mode we hit)": "final class Old " + M,
+                   "package-private class": "class Old " + M, "public final class": "public final class Old " + M}.items():
+    out, notes = generate.normalize_java(src, "BonusCalc_loop_a2")
+    check(f"normalize: {label}", "class BonusCalc_loop_a2" in out and "Old" not in out
+          and any("renamed" in n for n in notes) and not any("WARNING" in n for n in notes))
+out, notes = generate.normalize_java("class Helper { int x; }\npublic class Old " + M, "BonusCalc_loop_a2")
+check("normalize: only the class holding main() is renamed (helper kept)", "class Helper" in out and "class BonusCalc_loop_a2" in out)
+out, notes = generate.normalize_java("public class Old {\n    static class Inner { }\n    class Inner2 { }\n    public static void main(String[] a) { }\n}", "BonusCalc_loop_a2")
+check("normalize: nested classes are left alone", "static class Inner" in out and "class Inner2" in out and "public class BonusCalc_loop_a2" in out)
+out, notes = generate.normalize_java("public class BonusCalc_loop_a2 " + M, "BonusCalc_loop_a2")
+check("normalize: already-correct file is untouched, no notes", notes == [])
+out, notes = generate.normalize_java("package a.b;\nclass Old " + M, "BonusCalc_loop_a2")
+check("normalize: package line removed and class renamed", "package" not in out and len(notes) == 2)
+out, notes = generate.normalize_java("int x = 1;", "BonusCalc_loop_a2")
+check("normalize: no class at all -> a WARNING note, no crash", any("WARNING" in n for n in notes))
+
+# ---- fit_max_tokens: prompt + reply budget must fit Groq's per-minute limit
+def msgs(n): return [{"role": "user", "content": "x" * n}]
+os.environ.pop("GROQ_TPM_LIMIT", None)
+check("fit_max_tokens: small prompt gets the full 6000", generate.fit_max_tokens(msgs(3000)) == 6000)
+mid = generate.fit_max_tokens(msgs(15000))
+check("fit_max_tokens: bigger prompt shrinks the reply budget to fit under 8000", 1024 <= mid < 6000 and 15000 // 3 + 50 + mid <= 7701, str(mid))
+try: generate.fit_max_tokens(msgs(30000)); ok = False
+except SystemExit as e: ok = "GROQ_TPM_LIMIT" in str(e)
+check("fit_max_tokens: no room -> clear message naming GROQ_TPM_LIMIT", ok)
+os.environ["GROQ_TPM_LIMIT"] = "30000"
+check("fit_max_tokens: a higher limit from the environment is honored", generate.fit_max_tokens(msgs(30000)) == 6000)
+os.environ["GROQ_TPM_LIMIT"] = "junk"
+check("fit_max_tokens: junk value falls back to 8000", generate.fit_max_tokens(msgs(15000)) == mid)
+os.environ.pop("GROQ_TPM_LIMIT")
+with mock.patch("urllib.request.urlopen", lambda r, timeout=0: (_ for _ in ()).throw(http_error(413, b'{"error":"too big"}'))):
+    try: generate.call_groq([], "m", "gsk_SECRET"); ok = False
+    except SystemExit as e: ok = "GROQ_TPM_LIMIT" in str(e) and "gsk_SECRET" not in str(e)
+check("HTTP 413: explains how to fix it, key not leaked", ok)
 
 print("\nALL PASSED" if all(results) else "\nSOMETHING FAILED: " + "; ".join(FAILED))
 sys.exit(0 if all(results) else 1)

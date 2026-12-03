@@ -1,0 +1,84 @@
+{
+  "source": "BonusCalc",
+  "model": "openai/gpt-oss-120b",
+  "max_attempts": 4,
+  "dev_set": "samples/cobol/golden_dev.json",
+  "holdout_set": "samples/cobol/golden_holdout.json",
+  "seeded_from": "samples/java/generated/BonusCalc_llm_a1.java",
+  "outcome": "success",
+  "attempts_used": 2,
+  "error": null,
+  "holdout": {
+    "passed": 11,
+    "total": 11,
+    "compile_ok": true,
+    "validation_tries": 1,
+    "validation_s": 3.1,
+    "failing_cases": []
+  },
+  "tokens_total": 3997,
+  "wall_time_s": 50.0,
+  "attempts": [
+    {
+      "attempt": 1,
+      "kind": "seeded",
+      "file": "samples/java/generated/seeded_warm2/BonusCalc_loop_a1.java",
+      "seeded_from": "samples/java/generated/BonusCalc_llm_a1.java",
+      "latency_s": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "finish_reason": null,
+      "normalizations": [
+        "renamed class BonusCalc_llm_a1 -> BonusCalc_loop_a1"
+      ],
+      "validation_tries": 1,
+      "validation_s": 28.7,
+      "compile_ok": true,
+      "dev_passed": 0,
+      "dev_total": 12,
+      "dev_all_passed": false,
+      "failing_cases": [
+        "gen_011",
+        "gen_015",
+        "gen_001",
+        "gen_003",
+        "gen_018",
+        "seed_tier_senior_normal_salary_EDGE_CASE",
+        "gen_012",
+        "gen_009",
+        "seed_tier_under_10yrs",
+        "seed_tier_senior_high_salary",
+        "gen_019",
+        "seed_tier_under_5yrs"
+      ],
+      "suspected_hardcoding": [],
+      "feedback_chars": 1522,
+      "first_failure": {
+        "case_id": "gen_011",
+        "input": "999999.99 10",
+        "expected": "SALARY= 999999.99\nBONUS= 150000.00\nTOTAL=1149999.99",
+        "actual": "SALARY=  999999.99\nBONUS=  150000.00\nTOTAL= 1149999.99"
+      }
+    },
+    {
+      "attempt": 2,
+      "kind": "repair",
+      "file": "samples/java/generated/seeded_warm2/BonusCalc_loop_a2.java",
+      "latency_s": 14.87,
+      "prompt_tokens": 2305,
+      "completion_tokens": 1692,
+      "finish_reason": "stop",
+      "normalizations": [],
+      "temperature": 0.25,
+      "validation_tries": 1,
+      "validation_s": 3.2,
+      "compile_ok": true,
+      "dev_passed": 12,
+      "dev_total": 12,
+      "dev_all_passed": true,
+      "failing_cases": [],
+      "suspected_hardcoding": [],
+      "feedback_chars": 0
+    }
+  ]
+}
