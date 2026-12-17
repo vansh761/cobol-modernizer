@@ -1,0 +1,13 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "candidates_received": 20,
+  "dev": 12,
+  "holdout": 12,
+  "quirks": 0,
+  "dropped": [
+    {
+      "input": "2024 12 31",
+      "reason": "duplicate input"
+    }
+  ]
+}

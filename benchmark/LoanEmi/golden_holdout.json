@@ -1,0 +1,77 @@
+{
+  "_comment": "Expected outputs are the real stdout of the compiled COBOL program (GnuCOBOL). Inputs come from hand-checked seeds plus LLM proposals; the LLM never saw outputs. HOLDOUT: never show these to a repair loop.",
+  "source_program": "LoanEmi.cbl",
+  "set": "holdout",
+  "cases": [
+    {
+      "id": "gen_008",
+      "origin": "llm",
+      "input": "1000 5 61",
+      "purpose": "months just above sixty threshold",
+      "expected_stdout": "EMI=         18.60\nTOTAL=      1,134.60\nINTEREST=        134.60"
+    },
+    {
+      "id": "gen_018",
+      "origin": "llm",
+      "input": "25000 24.01 24",
+      "purpose": "rate just above maximum threshold",
+      "expected_stdout": "EMI=      1,321.90\nTOTAL=     31,725.60\nINTEREST=      6,725.60"
+    },
+    {
+      "id": "gen_014",
+      "origin": "llm",
+      "input": "49999999.99 10.99 360",
+      "purpose": "principal just below maximum allowed",
+      "expected_stdout": "EMI=    475,783.77\nTOTAL=171,282,157.20\nINTEREST=121,282,157.21"
+    },
+    {
+      "id": "gen_009",
+      "origin": "llm",
+      "input": "1000 5 359",
+      "purpose": "months just below maximum three\u2011sixty",
+      "expected_stdout": "EMI=          5.37\nTOTAL=      1,927.83\nINTEREST=        927.83"
+    },
+    {
+      "id": "seed_seed_02",
+      "origin": "seed",
+      "input": "100000 0 12",
+      "purpose": "zero interest branch",
+      "expected_stdout": "EMI=      8,333.33\nTOTAL=     99,999.96\nINTEREST=          0.04"
+    },
+    {
+      "id": "gen_015",
+      "origin": "llm",
+      "input": "50000000 10.99 360",
+      "purpose": "principal at maximum allowed value",
+      "expected_stdout": "EMI=    475,783.77\nTOTAL=171,282,157.20\nINTEREST=121,282,157.20"
+    },
+    {
+      "id": "gen_003",
+      "origin": "llm",
+      "input": "1000 5 11",
+      "purpose": "months just below twelve threshold",
+      "expected_stdout": "EMI=         93.20\nTOTAL=      1,025.20\nINTEREST=         25.20"
+    },
+    {
+      "id": "gen_002",
+      "origin": "llm",
+      "input": "1000 0.01 1",
+      "purpose": "just above zero rate, non\u2011zero branch",
+      "expected_stdout": "EMI=      1,000.01\nTOTAL=      1,000.01\nINTEREST=          0.01"
+    },
+    {
+      "id": "gen_016",
+      "origin": "llm",
+      "input": "25000 23.99 24",
+      "purpose": "rate just below maximum threshold",
+      "expected_stdout": "EMI=      1,321.65\nTOTAL=     31,719.60\nINTEREST=      6,719.60"
+    },
+    {
+      "id": "gen_001",
+      "origin": "llm",
+      "input": "1000 0 1",
+      "purpose": "minimum values, zero\u2011rate branch",
+      "expected_stdout": "EMI=      1,000.00\nTOTAL=      1,000.00\nINTEREST=          0.00"
+    }
+  ]
+}

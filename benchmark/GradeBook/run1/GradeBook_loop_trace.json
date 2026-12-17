@@ -1,0 +1,73 @@
+{
+  "source": "GradeBook",
+  "model": "openai/gpt-oss-120b",
+  "max_attempts": 4,
+  "dev_set": "/home/vansh100/cobol-modernizer/benchmark/GradeBook/golden_dev.json",
+  "holdout_set": "/home/vansh100/cobol-modernizer/benchmark/GradeBook/golden_holdout.json",
+  "seeded_from": null,
+  "outcome": "dev_passed_holdout_failed",
+  "attempts_used": 2,
+  "error": null,
+  "holdout": {
+    "passed": 8,
+    "total": 10,
+    "compile_ok": true,
+    "validation_tries": 1,
+    "validation_s": 4.0,
+    "failing_cases": [
+      "gen_020",
+      "gen_015"
+    ]
+  },
+  "tokens_total": 7563,
+  "wall_time_s": 48.4,
+  "attempts": [
+    {
+      "attempt": 1,
+      "kind": "generate",
+      "file": "/home/vansh100/cobol-modernizer/benchmark/GradeBook/run1/GradeBook_loop_a1.java",
+      "latency_s": 7.29,
+      "prompt_tokens": 914,
+      "completion_tokens": 3047,
+      "finish_reason": "stop",
+      "normalizations": [],
+      "validation_tries": 1,
+      "validation_s": 11.4,
+      "compile_ok": true,
+      "dev_passed": 10,
+      "dev_total": 11,
+      "dev_all_passed": false,
+      "failing_cases": [
+        "gen_016"
+      ],
+      "suspected_hardcoding": [],
+      "feedback_chars": 434,
+      "first_failure": {
+        "case_id": "gen_016",
+        "input": "100 100 100",
+        "expected": "TOTAL=0300\nAVERAGE=100.00\nGRADE=A\nRESULT=PASS",
+        "actual": "TOTAL=0300\nAVERAGE=1 0.00\nGRADE=A\nRESULT=PASS"
+      }
+    },
+    {
+      "attempt": 2,
+      "kind": "repair",
+      "file": "/home/vansh100/cobol-modernizer/benchmark/GradeBook/run1/GradeBook_loop_a2.java",
+      "latency_s": 20.67,
+      "prompt_tokens": 1833,
+      "completion_tokens": 1769,
+      "finish_reason": "stop",
+      "normalizations": [],
+      "temperature": 0.25,
+      "validation_tries": 1,
+      "validation_s": 5.0,
+      "compile_ok": true,
+      "dev_passed": 11,
+      "dev_total": 11,
+      "dev_all_passed": true,
+      "failing_cases": [],
+      "suspected_hardcoding": [],
+      "feedback_chars": 0
+    }
+  ]
+}

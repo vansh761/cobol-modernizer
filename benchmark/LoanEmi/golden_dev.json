@@ -1,0 +1,77 @@
+{
+  "_comment": "Expected outputs are the real stdout of the compiled COBOL program (GnuCOBOL). Inputs come from hand-checked seeds plus LLM proposals; the LLM never saw outputs.",
+  "source_program": "LoanEmi.cbl",
+  "set": "dev",
+  "cases": [
+    {
+      "id": "seed_seed_01",
+      "origin": "seed",
+      "input": "500000 8.5 60",
+      "purpose": "typical loan",
+      "expected_stdout": "EMI=     10,258.26\nTOTAL=    615,495.60\nINTEREST=    115,495.60"
+    },
+    {
+      "id": "gen_007",
+      "origin": "llm",
+      "input": "1000 5 60",
+      "purpose": "months exactly at sixty threshold",
+      "expected_stdout": "EMI=         18.87\nTOTAL=      1,132.20\nINTEREST=        132.20"
+    },
+    {
+      "id": "gen_004",
+      "origin": "llm",
+      "input": "1000 5 12",
+      "purpose": "months exactly at twelve threshold",
+      "expected_stdout": "EMI=         85.61\nTOTAL=      1,027.32\nINTEREST=         27.32"
+    },
+    {
+      "id": "gen_019",
+      "origin": "llm",
+      "input": "5000 3.33 2",
+      "purpose": "small months to test rounding behavior",
+      "expected_stdout": "EMI=      2,510.41\nTOTAL=      5,020.82\nINTEREST=         20.82"
+    },
+    {
+      "id": "gen_005",
+      "origin": "llm",
+      "input": "1000 5 13",
+      "purpose": "months just above twelve threshold",
+      "expected_stdout": "EMI=         79.19\nTOTAL=      1,029.47\nINTEREST=         29.47"
+    },
+    {
+      "id": "gen_017",
+      "origin": "llm",
+      "input": "25000 24 24",
+      "purpose": "rate exactly at maximum threshold",
+      "expected_stdout": "EMI=      1,321.78\nTOTAL=     31,722.72\nINTEREST=      6,722.72"
+    },
+    {
+      "id": "gen_020",
+      "origin": "llm",
+      "input": "123456.78 6.33 37",
+      "purpose": "random values for rounding\u2011sensitive EMI",
+      "expected_stdout": "EMI=      3,681.64\nTOTAL=    136,220.68\nINTEREST=     12,763.90"
+    },
+    {
+      "id": "seed_seed_03",
+      "origin": "seed",
+      "input": "25000.50 7.25 24",
+      "purpose": "fractional rate and principal",
+      "expected_stdout": "EMI=      1,122.17\nTOTAL=     26,932.08\nINTEREST=      1,931.58"
+    },
+    {
+      "id": "gen_010",
+      "origin": "llm",
+      "input": "1000 5 360",
+      "purpose": "months at maximum limit",
+      "expected_stdout": "EMI=          5.37\nTOTAL=      1,933.20\nINTEREST=        933.20"
+    },
+    {
+      "id": "gen_006",
+      "origin": "llm",
+      "input": "1000 5 59",
+      "purpose": "months just below sixty threshold",
+      "expected_stdout": "EMI=         19.15\nTOTAL=      1,129.85\nINTEREST=        129.85"
+    }
+  ]
+}

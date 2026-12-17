@@ -94,6 +94,32 @@ Flags: `--start-from FILE` begins from an existing attempt (for example a previo
 
 **An incident worth knowing about.** An early run reported a held-out score of 0/11 and "caught overfitting". The generated code actually passed 11/11: the sandbox had timed out and the validator counted that as failed tests. The loop now separates sandbox failures from test failures. They are retried once and otherwise reported as `infra_error` (no verdict), never as a failure of the code.
 
+## Benchmark (M5)
+
+Eight COBOL programs, each chosen to exercise a different legacy-language trap. The expected output for every test case is produced by the real compiled program (GnuCOBOL); an LLM only proposes the *inputs*.
+
+| Program | Level | What it tests |
+|---|---|---|
+| FizzBuzz | easy | `PERFORM VARYING`, `EVALUATE`, `DIVIDE ... REMAINDER`, edited pictures |
+| GradeBook | easy | rounding at grade boundaries, leading zeros on `DISPLAY`, pass/fail rules |
+| BonusCalc | medium | nested `IF`, `ROUNDED`, numeric-edited output, a silent-overflow quirk (quarantined) |
+| DayOfYear | medium | `REDEFINES` + `OCCURS` tables, leap-year rule, date validation |
+| StringTools | medium | intrinsic functions, `INSPECT`, reference modification, fixed-length fields |
+| InvoiceTotal | hard | floating currency editing (`$$$,$$$,$$9.99`), rounded percentages, bulk-discount threshold |
+| PackedCalc | hard | `COMP-3` packed decimal, `ON SIZE ERROR`, floating-minus editing |
+| LoanEmi | hard | compound interest where intermediate field precision changes the answer |
+
+```bash
+python3 scripts/benchmark.py                    # all programs; resumable, results saved after every run
+python3 scripts/benchmark.py --only LoanEmi     # one program
+python3 scripts/benchmark.py --repeat 3         # the LLM is not deterministic; repeat for a rate
+python3 scripts/benchmark.py --report-only      # rebuild benchmark/RESULTS.md from results.json
+```
+
+How to read the numbers: a run is a **first-try success** only if attempt 1 passes both the dev set and the held-out set. A run that errored (rate limit, sandbox failure) is retried next time and is never counted as a failure of the model. Everything that did not pass is listed in `RESULTS.md` with the first failing case (expected vs actual). Hints in `benchmark/manifest.json` keep generated inputs inside each program's field capacities, so a failure means the translation was wrong and not that the legacy program was fed garbage. Test inputs are never allowed to leak expected outputs to the model.
+
+Scope, stated plainly: eight small programs. Small programs say little about full mainframe systems, and one run per program is a sample, not a rate. The hard programs test legacy numeric semantics and are expected to fail sometimes; those failures are the interesting part of the report. The free Groq tier allows roughly one request a minute, so a full run takes on the order of an hour.
+
 ## Setup
 
 ```bash
@@ -114,5 +140,5 @@ entirely local and free.
 - [x] **M2** — LLM generation, single pass (Groq free tier). Attempt 1 compiled but failed 0/5: the model changed a string literal (`"SALARY="` → `"SALARY= "`) and justified it with a false claim about COBOL's DISPLAY. Business logic was correct; only behavioral diffing against real COBOL output caught it.
 - [x] **M3** — Automated test generation grounded in real COBOL: an LLM proposes inputs (never sees outputs), the compiled legacy program produces the expected outputs, cases are split into dev / held-out sets, and legacy quirks (e.g. silent PIC overflow) are quarantined for a human decision
 - [x] **M4** — Self-correction loop (LangGraph) with a held-out set. Real run: a failing LLM attempt (0/12 dev cases) was repaired in one iteration to 12/12 dev and 11/11 held-out (trace: `samples/java/generated/seeded/`). One program so far; benchmark numbers come in M5.
-- [ ] **M5** — Stress test on real COBOL samples + benchmark numbers
+- [ ] **M5** — Benchmark over 8 COBOL programs of increasing difficulty (`python3 scripts/benchmark.py`). Runner, programs and tests are built; the first full run has not happened yet, so no results are claimed here.
 - [ ] **M6** — Polish + final README

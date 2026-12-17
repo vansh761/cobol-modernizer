@@ -1,0 +1,91 @@
+{
+  "_comment": "Expected outputs are the real stdout of the compiled COBOL program (GnuCOBOL). Inputs come from hand-checked seeds plus LLM proposals; the LLM never saw outputs.",
+  "source_program": "DayOfYear.cbl",
+  "set": "dev",
+  "cases": [
+    {
+      "id": "gen_015",
+      "origin": "llm",
+      "input": "2023 00 15",
+      "purpose": "invalid month low value (0)",
+      "expected_stdout": "INVALID DATE"
+    },
+    {
+      "id": "gen_017",
+      "origin": "llm",
+      "input": "2023 03 00",
+      "purpose": "invalid day low value (0)",
+      "expected_stdout": "INVALID DATE"
+    },
+    {
+      "id": "seed_seed_02",
+      "origin": "seed",
+      "input": "2023 3 1",
+      "purpose": "non-leap year",
+      "expected_stdout": "LEAP=N\nDAY-OF-YEAR=060\nDAYS-LEFT=305"
+    },
+    {
+      "id": "seed_seed_04",
+      "origin": "seed",
+      "input": "2023 2 29",
+      "purpose": "invalid date",
+      "expected_stdout": "INVALID DATE"
+    },
+    {
+      "id": "gen_012",
+      "origin": "llm",
+      "input": "2023 04 31",
+      "purpose": "30\u2011day month day exceeds limit",
+      "expected_stdout": "INVALID DATE"
+    },
+    {
+      "id": "seed_seed_03",
+      "origin": "seed",
+      "input": "2024 2 29",
+      "purpose": "leap day",
+      "expected_stdout": "LEAP=Y\nDAY-OF-YEAR=060\nDAYS-LEFT=306"
+    },
+    {
+      "id": "gen_007",
+      "origin": "llm",
+      "input": "2000 02 29",
+      "purpose": "century leap year (400), Feb 29 valid",
+      "expected_stdout": "LEAP=Y\nDAY-OF-YEAR=060\nDAYS-LEFT=306"
+    },
+    {
+      "id": "gen_020",
+      "origin": "llm",
+      "input": "2023 12 31",
+      "purpose": "non\u2011leap year last day of year",
+      "expected_stdout": "LEAP=N\nDAY-OF-YEAR=365\nDAYS-LEFT=000"
+    },
+    {
+      "id": "gen_002",
+      "origin": "llm",
+      "input": "1995 02 28",
+      "purpose": "year just below leap, Feb 28 valid",
+      "expected_stdout": "LEAP=N\nDAY-OF-YEAR=059\nDAYS-LEFT=306"
+    },
+    {
+      "id": "seed_seed_05",
+      "origin": "seed",
+      "input": "2024 12 31",
+      "purpose": "last day of a leap year",
+      "expected_stdout": "LEAP=Y\nDAY-OF-YEAR=366\nDAYS-LEFT=000"
+    },
+    {
+      "id": "gen_014",
+      "origin": "llm",
+      "input": "2023 05 32",
+      "purpose": "31\u2011day month day exceeds limit",
+      "expected_stdout": "INVALID DATE"
+    },
+    {
+      "id": "seed_seed_01",
+      "origin": "seed",
+      "input": "2024 3 1",
+      "purpose": "leap year, after February",
+      "expected_stdout": "LEAP=Y\nDAY-OF-YEAR=061\nDAYS-LEFT=305"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "_comment": "Inputs hand-chosen; expected outputs captured by running the compiled COBOL program.",
+  "source_program": "PackedCalc.cbl",
+  "cases": [
+    {
+      "id": "seed_01",
+      "input": "123.45 67.8",
+      "expected_stdout": "SUM=    191.25\nDIFF=     55.65\nPROD=  8,369.91\nQUOT=      1.82",
+      "why_this_matters": "ordinary values"
+    },
+    {
+      "id": "seed_02",
+      "input": "-123.45 67.8",
+      "expected_stdout": "SUM=    -55.65\nDIFF=   -191.25\nPROD= -8,369.91\nQUOT=     -1.82",
+      "why_this_matters": "negative operand"
+    },
+    {
+      "id": "seed_03",
+      "input": "99999.99 1",
+      "expected_stdout": "SUM=OVERFLOW\nDIFF= 99,998.99\nPROD= 99,999.99\nQUOT= 99,999.99",
+      "why_this_matters": "sum overflows its field"
+    },
+    {
+      "id": "seed_04",
+      "input": "5 0",
+      "expected_stdout": "SUM=      5.00\nDIFF=      5.00\nPROD=      0.00\nQUOT=OVERFLOW",
+      "why_this_matters": "division by zero"
+    }
+  ]
+}

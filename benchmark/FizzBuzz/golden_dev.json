@@ -1,0 +1,77 @@
+{
+  "_comment": "Expected outputs are the real stdout of the compiled COBOL program (GnuCOBOL). Inputs come from hand-checked seeds plus LLM proposals; the LLM never saw outputs.",
+  "source_program": "FizzBuzz.cbl",
+  "set": "dev",
+  "cases": [
+    {
+      "id": "gen_008",
+      "origin": "llm",
+      "input": "9",
+      "purpose": "Multiple of three, should display Fizz",
+      "expected_stdout": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz"
+    },
+    {
+      "id": "gen_004",
+      "origin": "llm",
+      "input": "4",
+      "purpose": "Just above three, not multiple of five",
+      "expected_stdout": "1\n2\nFizz\n4"
+    },
+    {
+      "id": "gen_020",
+      "origin": "llm",
+      "input": "100",
+      "purpose": "Maximum N value, includes multiple of five",
+      "expected_stdout": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz\n16\n17\nFizz\n19\nBuzz\nFizz\n22\n23\nFizz\nBuzz\n26\nFizz\n28\n29\nFizzBuzz\n31\n32\nFizz\n34\nBuzz\nFizz\n37\n38\nFizz\nBuzz\n41\nFizz\n43\n44\nFizzBuzz\n46\n47\nFizz\n49\nBuzz\nFizz\n52\n53\nFizz\nBuzz\n56\nFizz\n58\n59\nFizzBuzz\n61\n62\nFizz\n64\nBuzz\nFizz\n67\n68\nFizz\nBuzz\n71\nFizz\n73\n74\nFizzBuzz\n76\n77\nFizz\n79\nBuzz\nFizz\n82\n83\nFizz\nBuzz\n86\nFizz\n88\n89\nFizzBuzz\n91\n92\nFizz\n94\nBuzz\nFizz\n97\n98\nFizz\nBuzz"
+    },
+    {
+      "id": "gen_015",
+      "origin": "llm",
+      "input": "31",
+      "purpose": "Just above thirty, regular number",
+      "expected_stdout": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz\n16\n17\nFizz\n19\nBuzz\nFizz\n22\n23\nFizz\nBuzz\n26\nFizz\n28\n29\nFizzBuzz\n31"
+    },
+    {
+      "id": "gen_003",
+      "origin": "llm",
+      "input": "3",
+      "purpose": "Exact multiple of three, Fizz output",
+      "expected_stdout": "1\n2\nFizz"
+    },
+    {
+      "id": "gen_019",
+      "origin": "llm",
+      "input": "99",
+      "purpose": "High value not multiple of three or five",
+      "expected_stdout": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz\n16\n17\nFizz\n19\nBuzz\nFizz\n22\n23\nFizz\nBuzz\n26\nFizz\n28\n29\nFizzBuzz\n31\n32\nFizz\n34\nBuzz\nFizz\n37\n38\nFizz\nBuzz\n41\nFizz\n43\n44\nFizzBuzz\n46\n47\nFizz\n49\nBuzz\nFizz\n52\n53\nFizz\nBuzz\n56\nFizz\n58\n59\nFizzBuzz\n61\n62\nFizz\n64\nBuzz\nFizz\n67\n68\nFizz\nBuzz\n71\nFizz\n73\n74\nFizzBuzz\n76\n77\nFizz\n79\nBuzz\nFizz\n82\n83\nFizz\nBuzz\n86\nFizz\n88\n89\nFizzBuzz\n91\n92\nFizz\n94\nBuzz\nFizz\n97\n98\nFizz"
+    },
+    {
+      "id": "gen_009",
+      "origin": "llm",
+      "input": "10",
+      "purpose": "Multiple of five, should display Buzz",
+      "expected_stdout": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz"
+    },
+    {
+      "id": "gen_002",
+      "origin": "llm",
+      "input": "2",
+      "purpose": "Just below first multiple of three",
+      "expected_stdout": "1\n2"
+    },
+    {
+      "id": "gen_018",
+      "origin": "llm",
+      "input": "60",
+      "purpose": "Multiple of fifteen, should display FizzBuzz",
+      "expected_stdout": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz\n16\n17\nFizz\n19\nBuzz\nFizz\n22\n23\nFizz\nBuzz\n26\nFizz\n28\n29\nFizzBuzz\n31\n32\nFizz\n34\nBuzz\nFizz\n37\n38\nFizz\nBuzz\n41\nFizz\n43\n44\nFizzBuzz\n46\n47\nFizz\n49\nBuzz\nFizz\n52\n53\nFizz\nBuzz\n56\nFizz\n58\n59\nFizzBuzz"
+    },
+    {
+      "id": "gen_010",
+      "origin": "llm",
+      "input": "14",
+      "purpose": "One less than fifteen, no special output",
+      "expected_stdout": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14"
+    }
+  ]
+}

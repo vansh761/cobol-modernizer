@@ -1,0 +1,46 @@
+{
+  "source": "FizzBuzz",
+  "model": "openai/gpt-oss-120b",
+  "max_attempts": 4,
+  "dev_set": "/home/vansh100/cobol-modernizer/benchmark/FizzBuzz/golden_dev.json",
+  "holdout_set": "/home/vansh100/cobol-modernizer/benchmark/FizzBuzz/golden_holdout.json",
+  "seeded_from": null,
+  "outcome": "success",
+  "attempts_used": 1,
+  "error": null,
+  "holdout": {
+    "passed": 10,
+    "total": 10,
+    "compile_ok": true,
+    "validation_tries": 1,
+    "validation_s": 2.4,
+    "failing_cases": []
+  },
+  "tokens_total": 1529,
+  "wall_time_s": 21.7,
+  "attempts": [
+    {
+      "attempt": 1,
+      "kind": "generate",
+      "file": "/home/vansh100/cobol-modernizer/benchmark/FizzBuzz/run1/FizzBuzz_loop_a1.java",
+      "latency_s": 2.37,
+      "prompt_tokens": 686,
+      "completion_tokens": 843,
+      "finish_reason": "stop",
+      "normalizations": [],
+      "validation_tries": 1,
+      "validation_s": 16.9,
+      "compile_ok": true,
+      "dev_passed": 10,
+      "dev_total": 10,
+      "dev_all_passed": true,
+      "failing_cases": [],
+      "suspected_hardcoding": [
+        "gen_008",
+        "gen_003",
+        "gen_002"
+      ],
+      "feedback_chars": 0
+    }
+  ]
+}

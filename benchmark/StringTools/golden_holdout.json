@@ -1,0 +1,77 @@
+{
+  "_comment": "Expected outputs are the real stdout of the compiled COBOL program (GnuCOBOL). Inputs come from hand-checked seeds plus LLM proposals; the LLM never saw outputs. HOLDOUT: never show these to a repair loop.",
+  "source_program": "StringTools.cbl",
+  "set": "holdout",
+  "cases": [
+    {
+      "id": "gen_006",
+      "origin": "llm",
+      "input": "Hello World",
+      "purpose": "mixed case phrase checking case conversion",
+      "expected_stdout": "UPPER=HELLO WORLD\nREVERSED=dlroW olleH\nLENGTH=11\nVOWELS=03\nDASHED=Hello-World"
+    },
+    {
+      "id": "gen_012",
+      "origin": "llm",
+      "input": "trailing spaces",
+      "purpose": "trailing spaces should be trimmed validating trim function",
+      "expected_stdout": "UPPER=TRAILING SPACES\nREVERSED=secaps gniliart\nLENGTH=15\nVOWELS=05\nDASHED=trailing-spaces"
+    },
+    {
+      "id": "gen_020",
+      "origin": "llm",
+      "input": "Special-Chars_!@# $%^&*()",
+      "purpose": "special characters and spaces validating replace and trim",
+      "expected_stdout": "UPPER=SPECIAL-CHARS_!@# $%^&*()\nREVERSED=)(*&^%$ #@!_srahC-laicepS\nLENGTH=25\nVOWELS=04\nDASHED=Special-Chars_!@#-$%^&*()"
+    },
+    {
+      "id": "gen_005",
+      "origin": "llm",
+      "input": "HELLO WORLD",
+      "purpose": "uppercase phrase with space testing display output",
+      "expected_stdout": "UPPER=HELLO WORLD\nREVERSED=DLROW OLLEH\nLENGTH=11\nVOWELS=03\nDASHED=HELLO-WORLD"
+    },
+    {
+      "id": "gen_016",
+      "origin": "llm",
+      "input": "NoVowelsBCDFG",
+      "purpose": "string containing no vowel letters ensuring vowel count zero",
+      "expected_stdout": "UPPER=NOVOWELSBCDFG\nREVERSED=GFDCBslewoVoN\nLENGTH=13\nVOWELS=03\nDASHED=NoVowelsBCDFG"
+    },
+    {
+      "id": "gen_019",
+      "origin": "llm",
+      "input": "The quick brown fox jumps over lazy dog",
+      "purpose": "sentence near maximum length checking all output fields",
+      "expected_stdout": "UPPER=THE QUICK BROWN FOX JUMPS OVER LAZY DOG\nREVERSED=god yzal revo spmuj xof nworb kciuq ehT\nLENGTH=39\nVOWELS=10\nDASHED=The-quick-brown-fox-jumps-over-lazy-dog"
+    },
+    {
+      "id": "gen_002",
+      "origin": "llm",
+      "input": "a",
+      "purpose": "single lowercase vowel test case",
+      "expected_stdout": "UPPER=A\nREVERSED=a\nLENGTH=01\nVOWELS=01\nDASHED=a"
+    },
+    {
+      "id": "gen_003",
+      "origin": "llm",
+      "input": "Z",
+      "purpose": "single uppercase consonant test case",
+      "expected_stdout": "UPPER=Z\nREVERSED=Z\nLENGTH=01\nVOWELS=00\nDASHED=Z"
+    },
+    {
+      "id": "gen_004",
+      "origin": "llm",
+      "input": "hello",
+      "purpose": "simple lowercase word for basic functionality",
+      "expected_stdout": "UPPER=HELLO\nREVERSED=olleh\nLENGTH=05\nVOWELS=02\nDASHED=hello"
+    },
+    {
+      "id": "seed_seed_03",
+      "origin": "seed",
+      "input": "a e i o u",
+      "purpose": "only vowels and spaces",
+      "expected_stdout": "UPPER=A E I O U\nREVERSED=u o i e a\nLENGTH=09\nVOWELS=05\nDASHED=a-e-i-o-u"
+    }
+  ]
+}

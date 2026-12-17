@@ -1,0 +1,24 @@
+{
+  "_comment": "Inputs hand-chosen; expected outputs captured by running the compiled COBOL program.",
+  "source_program": "StringTools.cbl",
+  "cases": [
+    {
+      "id": "seed_01",
+      "input": "hello world",
+      "expected_stdout": "UPPER=HELLO WORLD\nREVERSED=dlrow olleh\nLENGTH=11\nVOWELS=03\nDASHED=hello-world",
+      "why_this_matters": "two words"
+    },
+    {
+      "id": "seed_02",
+      "input": "COBOL",
+      "expected_stdout": "UPPER=COBOL\nREVERSED=LOBOC\nLENGTH=05\nVOWELS=02\nDASHED=COBOL",
+      "why_this_matters": "single upper-case word"
+    },
+    {
+      "id": "seed_03",
+      "input": "a e i o u",
+      "expected_stdout": "UPPER=A E I O U\nREVERSED=u o i e a\nLENGTH=09\nVOWELS=05\nDASHED=a-e-i-o-u",
+      "why_this_matters": "only vowels and spaces"
+    }
+  ]
+}

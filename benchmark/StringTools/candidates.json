@@ -1,0 +1,82 @@
+[
+  {
+    "input": "",
+    "purpose": "test empty input handling scenario"
+  },
+  {
+    "input": "a",
+    "purpose": "single lowercase vowel test case"
+  },
+  {
+    "input": "Z",
+    "purpose": "single uppercase consonant test case"
+  },
+  {
+    "input": "hello",
+    "purpose": "simple lowercase word for basic functionality"
+  },
+  {
+    "input": "HELLO WORLD",
+    "purpose": "uppercase phrase with space testing display output"
+  },
+  {
+    "input": "Hello World",
+    "purpose": "mixed case phrase checking case conversion"
+  },
+  {
+    "input": "a e i o u",
+    "purpose": "only vowels separated by spaces verifying vowel count"
+  },
+  {
+    "input": "bcdfg",
+    "purpose": "string with no vowels ensuring zero vowel tally"
+  },
+  {
+    "input": "12345",
+    "purpose": "numeric characters only testing non\u2011alphabetic handling"
+  },
+  {
+    "input": "Hello, World!",
+    "purpose": "punctuation within text checking trimming and reversal"
+  },
+  {
+    "input": "   leading spaces",
+    "purpose": "leading spaces should be trimmed validating trim function"
+  },
+  {
+    "input": "trailing spaces   ",
+    "purpose": "trailing spaces should be trimmed validating trim function"
+  },
+  {
+    "input": "multiple   spaces",
+    "purpose": "multiple internal spaces to dash testing dash replacement"
+  },
+  {
+    "input": "Mixed CASE With 123 Numbers",
+    "purpose": "mixed case with numbers checking all transformations"
+  },
+  {
+    "input": "AllVowelsAEIOUaeiou",
+    "purpose": "all vowels uppercase and lowercase verifying vowel tally accuracy"
+  },
+  {
+    "input": "NoVowelsBCDFG",
+    "purpose": "string containing no vowel letters ensuring vowel count zero"
+  },
+  {
+    "input": "ThirtyNineCharStringExactlyLengthNow!!!",
+    "purpose": "exactly thirty\u2011nine characters length testing length calculation edge"
+  },
+  {
+    "input": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+    "purpose": "maximum length forty characters testing upper boundary handling"
+  },
+  {
+    "input": "The quick brown fox jumps over lazy dog",
+    "purpose": "sentence near maximum length checking all output fields"
+  },
+  {
+    "input": "Special-Chars_!@# $%^&*()",
+    "purpose": "special characters and spaces validating replace and trim"
+  }
+]

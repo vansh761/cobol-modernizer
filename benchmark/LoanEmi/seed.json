@@ -1,0 +1,24 @@
+{
+  "_comment": "Inputs hand-chosen; expected outputs captured by running the compiled COBOL program.",
+  "source_program": "LoanEmi.cbl",
+  "cases": [
+    {
+      "id": "seed_01",
+      "input": "500000 8.5 60",
+      "expected_stdout": "EMI=     10,258.26\nTOTAL=    615,495.60\nINTEREST=    115,495.60",
+      "why_this_matters": "typical loan"
+    },
+    {
+      "id": "seed_02",
+      "input": "100000 0 12",
+      "expected_stdout": "EMI=      8,333.33\nTOTAL=     99,999.96\nINTEREST=          0.04",
+      "why_this_matters": "zero interest branch"
+    },
+    {
+      "id": "seed_03",
+      "input": "25000.50 7.25 24",
+      "expected_stdout": "EMI=      1,122.17\nTOTAL=     26,932.08\nINTEREST=      1,931.58",
+      "why_this_matters": "fractional rate and principal"
+    }
+  ]
+}

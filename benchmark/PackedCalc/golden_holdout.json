@@ -1,0 +1,84 @@
+{
+  "_comment": "Expected outputs are the real stdout of the compiled COBOL program (GnuCOBOL). Inputs come from hand-checked seeds plus LLM proposals; the LLM never saw outputs. HOLDOUT: never show these to a repair loop.",
+  "source_program": "PackedCalc.cbl",
+  "set": "holdout",
+  "cases": [
+    {
+      "id": "gen_005",
+      "origin": "llm",
+      "input": "99999.98 0.01",
+      "purpose": "sum exactly max, quotient overflow",
+      "expected_stdout": "SUM= 99,999.99\nDIFF= 99,999.97\nPROD=  1,000.00\nQUOT=OVERFLOW"
+    },
+    {
+      "id": "gen_009",
+      "origin": "llm",
+      "input": "12345.66 87654.32",
+      "purpose": "sum just below max, no overflow",
+      "expected_stdout": "SUM= 99,999.98\nDIFF=-75,308.66\nPROD=OVERFLOW\nQUOT=      0.14"
+    },
+    {
+      "id": "gen_020",
+      "origin": "llm",
+      "input": "0.01 0",
+      "purpose": "division by zero overflow, simple sum",
+      "expected_stdout": "SUM=      0.01\nDIFF=      0.01\nPROD=      0.00\nQUOT=OVERFLOW"
+    },
+    {
+      "id": "gen_011",
+      "origin": "llm",
+      "input": "0.014 1",
+      "purpose": "product rounding down to .01",
+      "expected_stdout": "SUM=      1.01\nDIFF=     -0.99\nPROD=      0.01\nQUOT=      0.01"
+    },
+    {
+      "id": "gen_013",
+      "origin": "llm",
+      "input": "0.005 1",
+      "purpose": "product rounding up from .005",
+      "expected_stdout": "SUM=      1.00\nDIFF=     -1.00\nPROD=      0.00\nQUOT=      0.00"
+    },
+    {
+      "id": "gen_001",
+      "origin": "llm",
+      "input": "0 0",
+      "purpose": "test zero operands and division by zero",
+      "expected_stdout": "SUM=      0.00\nDIFF=      0.00\nPROD=      0.00\nQUOT=OVERFLOW"
+    },
+    {
+      "id": "gen_004",
+      "origin": "llm",
+      "input": "99999.99 0",
+      "purpose": "sum at max, division by zero overflow",
+      "expected_stdout": "SUM= 99,999.99\nDIFF= 99,999.99\nPROD=      0.00\nQUOT=OVERFLOW"
+    },
+    {
+      "id": "seed_seed_01",
+      "origin": "seed",
+      "input": "123.45 67.8",
+      "purpose": "ordinary values",
+      "expected_stdout": "SUM=    191.25\nDIFF=     55.65\nPROD=  8,369.91\nQUOT=      1.82"
+    },
+    {
+      "id": "gen_018",
+      "origin": "llm",
+      "input": "0.33333 0.33333",
+      "purpose": "product rounding down to .11",
+      "expected_stdout": "SUM=      0.66\nDIFF=      0.00\nPROD=      0.11\nQUOT=      1.00"
+    },
+    {
+      "id": "seed_seed_02",
+      "origin": "seed",
+      "input": "-123.45 67.8",
+      "purpose": "negative operand",
+      "expected_stdout": "SUM=    -55.65\nDIFF=   -191.25\nPROD= -8,369.91\nQUOT=     -1.82"
+    },
+    {
+      "id": "gen_016",
+      "origin": "llm",
+      "input": "-99999.99 -1",
+      "purpose": "negative sum overflow, product overflow",
+      "expected_stdout": "SUM=OVERFLOW\nDIFF=-99,998.99\nPROD= 99,999.99\nQUOT= 99,999.99"
+    }
+  ]
+}

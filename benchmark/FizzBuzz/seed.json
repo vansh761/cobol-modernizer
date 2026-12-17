@@ -1,0 +1,24 @@
+{
+  "_comment": "Inputs hand-chosen; expected outputs captured by running the compiled COBOL program.",
+  "source_program": "FizzBuzz.cbl",
+  "cases": [
+    {
+      "id": "seed_01",
+      "input": "5",
+      "expected_stdout": "1\n2\nFizz\n4\nBuzz",
+      "why_this_matters": "basic loop, Buzz at the end"
+    },
+    {
+      "id": "seed_02",
+      "input": "15",
+      "expected_stdout": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz",
+      "why_this_matters": "first FizzBuzz line"
+    },
+    {
+      "id": "seed_03",
+      "input": "1",
+      "expected_stdout": "1",
+      "why_this_matters": "smallest input"
+    }
+  ]
+}

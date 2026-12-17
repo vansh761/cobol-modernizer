@@ -1,0 +1,77 @@
+{
+  "_comment": "Expected outputs are the real stdout of the compiled COBOL program (GnuCOBOL). Inputs come from hand-checked seeds plus LLM proposals; the LLM never saw outputs. HOLDOUT: never show these to a repair loop.",
+  "source_program": "FizzBuzz.cbl",
+  "set": "holdout",
+  "cases": [
+    {
+      "id": "gen_012",
+      "origin": "llm",
+      "input": "16",
+      "purpose": "Just above fifteen, regular number output",
+      "expected_stdout": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz\n16"
+    },
+    {
+      "id": "gen_014",
+      "origin": "llm",
+      "input": "30",
+      "purpose": "Multiple of fifteen, FizzBuzz output",
+      "expected_stdout": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz\n16\n17\nFizz\n19\nBuzz\nFizz\n22\n23\nFizz\nBuzz\n26\nFizz\n28\n29\nFizzBuzz"
+    },
+    {
+      "id": "seed_seed_03",
+      "origin": "seed",
+      "input": "1",
+      "purpose": "smallest input",
+      "expected_stdout": "1"
+    },
+    {
+      "id": "gen_013",
+      "origin": "llm",
+      "input": "29",
+      "purpose": "One less than thirty, regular number",
+      "expected_stdout": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz\n16\n17\nFizz\n19\nBuzz\nFizz\n22\n23\nFizz\nBuzz\n26\nFizz\n28\n29"
+    },
+    {
+      "id": "gen_007",
+      "origin": "llm",
+      "input": "7",
+      "purpose": "Typical number not multiple of three or five",
+      "expected_stdout": "1\n2\nFizz\n4\nBuzz\nFizz\n7"
+    },
+    {
+      "id": "seed_seed_01",
+      "origin": "seed",
+      "input": "5",
+      "purpose": "basic loop, Buzz at the end",
+      "expected_stdout": "1\n2\nFizz\n4\nBuzz"
+    },
+    {
+      "id": "gen_006",
+      "origin": "llm",
+      "input": "6",
+      "purpose": "Multiple of three, not five, Fizz output",
+      "expected_stdout": "1\n2\nFizz\n4\nBuzz\nFizz"
+    },
+    {
+      "id": "gen_017",
+      "origin": "llm",
+      "input": "50",
+      "purpose": "Multiple of five, should display Buzz",
+      "expected_stdout": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz\n16\n17\nFizz\n19\nBuzz\nFizz\n22\n23\nFizz\nBuzz\n26\nFizz\n28\n29\nFizzBuzz\n31\n32\nFizz\n34\nBuzz\nFizz\n37\n38\nFizz\nBuzz\n41\nFizz\n43\n44\nFizzBuzz\n46\n47\nFizz\n49\nBuzz"
+    },
+    {
+      "id": "seed_seed_02",
+      "origin": "seed",
+      "input": "15",
+      "purpose": "first FizzBuzz line",
+      "expected_stdout": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz"
+    },
+    {
+      "id": "gen_016",
+      "origin": "llm",
+      "input": "45",
+      "purpose": "Another multiple of fifteen, FizzBuzz",
+      "expected_stdout": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz\n16\n17\nFizz\n19\nBuzz\nFizz\n22\n23\nFizz\nBuzz\n26\nFizz\n28\n29\nFizzBuzz\n31\n32\nFizz\n34\nBuzz\nFizz\n37\n38\nFizz\nBuzz\n41\nFizz\n43\n44\nFizzBuzz"
+    }
+  ]
+}

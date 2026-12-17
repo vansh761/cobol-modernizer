@@ -57,17 +57,18 @@ USER_PROMPT = """COBOL program:
 Input format examples (inputs only):
 {examples}
 
-Produce {n} diverse test inputs."""
+Produce {n} diverse test inputs.{hint}"""
 
 
 def norm(line: str) -> str:
     return " ".join(line.split())
 
 
-def shape(line: str) -> tuple:
-    """True per token that looks like a plain number. 'abc 5' and '50000.00'
-    have different shapes than the seed '50000.00 01'."""
-    return tuple(bool(re.fullmatch(r"\d+(\.\d+)?", t)) for t in line.split())
+def shape(line: str, mode: str = "strict") -> tuple:
+    """True per token that looks like a number. 'abc 5' and '50000.00' have different
+    shapes than the seed '50000.00 01'. mode 'signed' also accepts a leading + or -."""
+    pat = r"[+-]?\d+(\.\d+)?" if mode == "signed" else r"\d+(\.\d+)?"
+    return tuple(bool(re.fullmatch(pat, t)) for t in line.split())
 
 
 def parse_candidates(text: str):
@@ -124,9 +125,10 @@ def split_dev_holdout(cases: list):
     return ordered[0::2], ordered[1::2]
 
 
-def build(cobol_file: Path, seed_file: Path, candidates: list, quirk_inputs: list, workdir: Path):
+def build(cobol_file: Path, seed_file: Path, candidates: list, quirk_inputs: list, workdir: Path,
+          shape_mode: str = "strict"):
     seed = json.loads(seed_file.read_text())["cases"]
-    seed_shapes = {shape(c["input"]) for c in seed}
+    seed_shapes = {shape(c["input"], shape_mode) for c in seed}
     exe = compile_cobol(cobol_file, workdir)
     quirks = {norm(q) for q in quirk_inputs}
     dropped, seen, pool = [], set(), []
@@ -139,7 +141,7 @@ def build(cobol_file: Path, seed_file: Path, candidates: list, quirk_inputs: lis
             dropped.append((line, "duplicate input")); return
         if not re.fullmatch(r"[\x20-\x7e]{1,80}", line):
             dropped.append((line, "not printable ASCII / too long")); return
-        if origin == "llm" and shape(line) not in seed_shapes:
+        if origin == "llm" and shape_mode != "any" and shape(line, shape_mode) not in seed_shapes:
             dropped.append((line, "wrong shape vs. seed inputs")); return
         out = run_cobol(exe, key)
         if out is None:
@@ -185,6 +187,10 @@ def main():
     ap.add_argument("--out-dir", type=Path, default=Path("samples/cobol"))
     ap.add_argument("--quirk", action="append", default=[], metavar="INPUT",
                     help='input line to quarantine as a legacy quirk, e.g. --quirk "9999999.99 15"')
+    ap.add_argument("--shape", choices=["strict", "signed", "any"], default="strict",
+                    help="how candidate inputs must resemble the seeds: strict numeric tokens (default), "
+                    "signed numeric tokens, or any printable text")
+    ap.add_argument("--hint", default="", help="extra program-specific guidance for the LLM")
     ap.add_argument("--candidates-file", type=Path,
                     help="reuse a saved candidates.json instead of calling the LLM (no API usage)")
     args = ap.parse_args()
@@ -201,7 +207,8 @@ def main():
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": USER_PROMPT.format(
                 cobol_source=args.cobol_file.read_text(),
-                examples="\n".join(seed_inputs), n=args.n)},
+                examples="\n".join(seed_inputs), n=args.n,
+                hint=("\n\nProgram-specific guidance (overrides the general rules above where they conflict): " + args.hint) if args.hint else "")},
         ]
         print(f"Asking {model} for {args.n} candidate inputs ...")
         resp = generate.call_groq(messages, model, key, max_tokens=generate.fit_max_tokens(messages))
@@ -221,7 +228,7 @@ def main():
 
     with tempfile.TemporaryDirectory() as tmp:
         dev, holdout, quirks, dropped = build(args.cobol_file, args.seed, candidates,
-                                              args.quirk, Path(tmp))
+                                              args.quirk, Path(tmp), args.shape)
     dropped = [(r, why) for r, why in bad] + dropped
 
     prog = args.cobol_file.name

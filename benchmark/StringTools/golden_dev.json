@@ -1,0 +1,84 @@
+{
+  "_comment": "Expected outputs are the real stdout of the compiled COBOL program (GnuCOBOL). Inputs come from hand-checked seeds plus LLM proposals; the LLM never saw outputs.",
+  "source_program": "StringTools.cbl",
+  "set": "dev",
+  "cases": [
+    {
+      "id": "gen_010",
+      "origin": "llm",
+      "input": "Hello, World!",
+      "purpose": "punctuation within text checking trimming and reversal",
+      "expected_stdout": "UPPER=HELLO, WORLD!\nREVERSED=!dlroW ,olleH\nLENGTH=13\nVOWELS=03\nDASHED=Hello,-World!"
+    },
+    {
+      "id": "gen_014",
+      "origin": "llm",
+      "input": "Mixed CASE With 123 Numbers",
+      "purpose": "mixed case with numbers checking all transformations",
+      "expected_stdout": "UPPER=MIXED CASE WITH 123 NUMBERS\nREVERSED=srebmuN 321 htiW ESAC dexiM\nLENGTH=27\nVOWELS=07\nDASHED=Mixed-CASE-With-123-Numbers"
+    },
+    {
+      "id": "seed_seed_01",
+      "origin": "seed",
+      "input": "hello world",
+      "purpose": "two words",
+      "expected_stdout": "UPPER=HELLO WORLD\nREVERSED=dlrow olleh\nLENGTH=11\nVOWELS=03\nDASHED=hello-world"
+    },
+    {
+      "id": "gen_008",
+      "origin": "llm",
+      "input": "bcdfg",
+      "purpose": "string with no vowels ensuring zero vowel tally",
+      "expected_stdout": "UPPER=BCDFG\nREVERSED=gfdcb\nLENGTH=05\nVOWELS=00\nDASHED=bcdfg"
+    },
+    {
+      "id": "gen_011",
+      "origin": "llm",
+      "input": "leading spaces",
+      "purpose": "leading spaces should be trimmed validating trim function",
+      "expected_stdout": "UPPER=LEADING SPACES\nREVERSED=secaps gnidael\nLENGTH=14\nVOWELS=05\nDASHED=leading-spaces"
+    },
+    {
+      "id": "gen_018",
+      "origin": "llm",
+      "input": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "purpose": "maximum length forty characters testing upper boundary handling",
+      "expected_stdout": "UPPER=XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX\nREVERSED=XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX\nLENGTH=40\nVOWELS=00\nDASHED=XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+    },
+    {
+      "id": "gen_013",
+      "origin": "llm",
+      "input": "multiple spaces",
+      "purpose": "multiple internal spaces to dash testing dash replacement",
+      "expected_stdout": "UPPER=MULTIPLE SPACES\nREVERSED=secaps elpitlum\nLENGTH=15\nVOWELS=05\nDASHED=multiple-spaces"
+    },
+    {
+      "id": "gen_009",
+      "origin": "llm",
+      "input": "12345",
+      "purpose": "numeric characters only testing non\u2011alphabetic handling",
+      "expected_stdout": "UPPER=12345\nREVERSED=54321\nLENGTH=05\nVOWELS=00\nDASHED=12345"
+    },
+    {
+      "id": "seed_seed_02",
+      "origin": "seed",
+      "input": "COBOL",
+      "purpose": "single upper-case word",
+      "expected_stdout": "UPPER=COBOL\nREVERSED=LOBOC\nLENGTH=05\nVOWELS=02\nDASHED=COBOL"
+    },
+    {
+      "id": "gen_017",
+      "origin": "llm",
+      "input": "ThirtyNineCharStringExactlyLengthNow!!!",
+      "purpose": "exactly thirty\u2011nine characters length testing length calculation edge",
+      "expected_stdout": "UPPER=THIRTYNINECHARSTRINGEXACTLYLENGTHNOW!!!\nREVERSED=!!!woNhtgneLyltcaxEgnirtSrahCeniNytrihT\nLENGTH=39\nVOWELS=09\nDASHED=ThirtyNineCharStringExactlyLengthNow!!!"
+    },
+    {
+      "id": "gen_015",
+      "origin": "llm",
+      "input": "AllVowelsAEIOUaeiou",
+      "purpose": "all vowels uppercase and lowercase verifying vowel tally accuracy",
+      "expected_stdout": "UPPER=ALLVOWELSAEIOUAEIOU\nREVERSED=uoieaUOIEAslewoVllA\nLENGTH=19\nVOWELS=13\nDASHED=AllVowelsAEIOUaeiou"
+    }
+  ]
+}

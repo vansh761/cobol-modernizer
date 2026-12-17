@@ -1,0 +1,30 @@
+{
+  "_comment": "Inputs hand-chosen; expected outputs captured by running the compiled COBOL program.",
+  "source_program": "InvoiceTotal.cbl",
+  "cases": [
+    {
+      "id": "seed_01",
+      "input": "3 1250.50 10 18",
+      "expected_stdout": "SUBTOTAL=     $3,751.50\nDISCOUNT=       $375.15\nTAX=       $607.74\nTOTAL=     $3,984.09",
+      "why_this_matters": "typical order with discount and tax"
+    },
+    {
+      "id": "seed_02",
+      "input": "100 999.99 0 5",
+      "expected_stdout": "SUBTOTAL=    $99,999.00\nDISCOUNT=     $4,999.95\nTAX=     $4,749.95\nTOTAL=    $99,749.00",
+      "why_this_matters": "bulk threshold adds 5 percent"
+    },
+    {
+      "id": "seed_03",
+      "input": "250 19.95 7.5 12.5",
+      "expected_stdout": "SUBTOTAL=     $4,987.50\nDISCOUNT=       $623.44\nTAX=       $545.51\nTOTAL=     $4,909.57",
+      "why_this_matters": "fractional percentages"
+    },
+    {
+      "id": "seed_04",
+      "input": "1 0.01 0 0",
+      "expected_stdout": "SUBTOTAL=         $0.01\nDISCOUNT=         $0.00\nTAX=         $0.00\nTOTAL=         $0.01",
+      "why_this_matters": "smallest amounts"
+    }
+  ]
+}

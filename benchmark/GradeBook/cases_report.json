@@ -1,0 +1,21 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "candidates_received": 20,
+  "dev": 11,
+  "holdout": 10,
+  "quirks": 0,
+  "dropped": [
+    {
+      "input": "90 90 90",
+      "reason": "duplicate input"
+    },
+    {
+      "input": "60 60 59",
+      "reason": "duplicate input"
+    },
+    {
+      "input": "85 72 91",
+      "reason": "duplicate input"
+    }
+  ]
+}

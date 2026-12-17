@@ -1,0 +1,77 @@
+{
+  "_comment": "Expected outputs are the real stdout of the compiled COBOL program (GnuCOBOL). Inputs come from hand-checked seeds plus LLM proposals; the LLM never saw outputs. HOLDOUT: never show these to a repair loop.",
+  "source_program": "GradeBook.cbl",
+  "set": "holdout",
+  "cases": [
+    {
+      "id": "gen_005",
+      "origin": "llm",
+      "input": "80 80 79",
+      "purpose": "Just below B threshold, grade C",
+      "expected_stdout": "TOTAL=0239\nAVERAGE= 79.67\nGRADE=C\nRESULT=PASS"
+    },
+    {
+      "id": "gen_002",
+      "origin": "llm",
+      "input": "90 90 89",
+      "purpose": "Just below A threshold, grade B",
+      "expected_stdout": "TOTAL=0269\nAVERAGE= 89.67\nGRADE=B\nRESULT=PASS"
+    },
+    {
+      "id": "gen_020",
+      "origin": "llm",
+      "input": "1 0 0",
+      "purpose": "Minimal non-zero scores, fail due low values",
+      "expected_stdout": "TOTAL=0001\nAVERAGE=  0.33\nGRADE=F\nRESULT=FAIL"
+    },
+    {
+      "id": "seed_seed_01",
+      "origin": "seed",
+      "input": "85 72 91",
+      "purpose": "typical mixed scores",
+      "expected_stdout": "TOTAL=0248\nAVERAGE= 82.67\nGRADE=B\nRESULT=PASS"
+    },
+    {
+      "id": "gen_013",
+      "origin": "llm",
+      "input": "40 80 80",
+      "purpose": "Score exactly 40, passes low-score check",
+      "expected_stdout": "TOTAL=0200\nAVERAGE= 66.67\nGRADE=D\nRESULT=PASS"
+    },
+    {
+      "id": "gen_010",
+      "origin": "llm",
+      "input": "60 60 60",
+      "purpose": "Exact D grade, passing result",
+      "expected_stdout": "TOTAL=0180\nAVERAGE= 60.00\nGRADE=D\nRESULT=PASS"
+    },
+    {
+      "id": "seed_seed_03",
+      "origin": "seed",
+      "input": "39 100 100",
+      "purpose": "one low score fails regardless of average",
+      "expected_stdout": "TOTAL=0239\nAVERAGE= 79.67\nGRADE=C\nRESULT=FAIL"
+    },
+    {
+      "id": "gen_009",
+      "origin": "llm",
+      "input": "71 70 70",
+      "purpose": "Just above C threshold, grade C",
+      "expected_stdout": "TOTAL=0211\nAVERAGE= 70.33\nGRADE=C\nRESULT=PASS"
+    },
+    {
+      "id": "gen_019",
+      "origin": "llm",
+      "input": "95 95 40",
+      "purpose": "Low acceptable score 40, overall pass",
+      "expected_stdout": "TOTAL=0230\nAVERAGE= 76.67\nGRADE=C\nRESULT=PASS"
+    },
+    {
+      "id": "gen_015",
+      "origin": "llm",
+      "input": "0 0 0",
+      "purpose": "All zeros, fail and grade F",
+      "expected_stdout": "TOTAL=0000\nAVERAGE=  0.00\nGRADE=F\nRESULT=FAIL"
+    }
+  ]
+}

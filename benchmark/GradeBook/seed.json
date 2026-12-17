@@ -1,0 +1,30 @@
+{
+  "_comment": "Inputs hand-chosen; expected outputs captured by running the compiled COBOL program.",
+  "source_program": "GradeBook.cbl",
+  "cases": [
+    {
+      "id": "seed_01",
+      "input": "85 72 91",
+      "expected_stdout": "TOTAL=0248\nAVERAGE= 82.67\nGRADE=B\nRESULT=PASS",
+      "why_this_matters": "typical mixed scores"
+    },
+    {
+      "id": "seed_02",
+      "input": "90 90 90",
+      "expected_stdout": "TOTAL=0270\nAVERAGE= 90.00\nGRADE=A\nRESULT=PASS",
+      "why_this_matters": "exactly on the A boundary"
+    },
+    {
+      "id": "seed_03",
+      "input": "39 100 100",
+      "expected_stdout": "TOTAL=0239\nAVERAGE= 79.67\nGRADE=C\nRESULT=FAIL",
+      "why_this_matters": "one low score fails regardless of average"
+    },
+    {
+      "id": "seed_04",
+      "input": "60 60 59",
+      "expected_stdout": "TOTAL=0179\nAVERAGE= 59.67\nGRADE=F\nRESULT=FAIL",
+      "why_this_matters": "average just under the D boundary"
+    }
+  ]
+}

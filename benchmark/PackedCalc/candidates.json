@@ -1,0 +1,82 @@
+[
+  {
+    "input": "0 0",
+    "purpose": "test zero operands and division by zero"
+  },
+  {
+    "input": "1 1",
+    "purpose": "simple positive values, no overflow"
+  },
+  {
+    "input": "-1 -1",
+    "purpose": "simple negative values, no overflow"
+  },
+  {
+    "input": "99999.99 0",
+    "purpose": "sum at max, division by zero overflow"
+  },
+  {
+    "input": "99999.98 0.01",
+    "purpose": "sum exactly max, quotient overflow"
+  },
+  {
+    "input": "50000 50000",
+    "purpose": "sum just above max, product overflow"
+  },
+  {
+    "input": "-50000 -50000",
+    "purpose": "negative sum overflow, product overflow"
+  },
+  {
+    "input": "12345.67 87654.32",
+    "purpose": "sum at max, product overflow"
+  },
+  {
+    "input": "12345.66 87654.32",
+    "purpose": "sum just below max, no overflow"
+  },
+  {
+    "input": "0.015 1",
+    "purpose": "product rounding up to .02"
+  },
+  {
+    "input": "0.014 1",
+    "purpose": "product rounding down to .01"
+  },
+  {
+    "input": "-0.015 1",
+    "purpose": "negative rounding up to -.02"
+  },
+  {
+    "input": "0.005 1",
+    "purpose": "product rounding up from .005"
+  },
+  {
+    "input": "0.0049 1",
+    "purpose": "product rounding down to .00"
+  },
+  {
+    "input": "99999.99 1",
+    "purpose": "sum overflow, product overflow"
+  },
+  {
+    "input": "-99999.99 -1",
+    "purpose": "negative sum overflow, product overflow"
+  },
+  {
+    "input": "10000 0.0099",
+    "purpose": "product exact .99, no rounding"
+  },
+  {
+    "input": "0.33333 0.33333",
+    "purpose": "product rounding down to .11"
+  },
+  {
+    "input": "-99999.99 99999.99",
+    "purpose": "diff overflow, product overflow"
+  },
+  {
+    "input": "0.01 0",
+    "purpose": "division by zero overflow, simple sum"
+  }
+]

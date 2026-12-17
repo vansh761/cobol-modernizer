@@ -1,0 +1,84 @@
+{
+  "_comment": "Expected outputs are the real stdout of the compiled COBOL program (GnuCOBOL). Inputs come from hand-checked seeds plus LLM proposals; the LLM never saw outputs. HOLDOUT: never show these to a repair loop.",
+  "source_program": "InvoiceTotal.cbl",
+  "set": "holdout",
+  "cases": [
+    {
+      "id": "gen_007",
+      "origin": "llm",
+      "input": "1 1.00 0.50 0",
+      "purpose": "discount rounding up edge case (.005)",
+      "expected_stdout": "SUBTOTAL=         $1.00\nDISCOUNT=         $0.01\nTAX=         $0.00\nTOTAL=         $0.99"
+    },
+    {
+      "id": "gen_005",
+      "origin": "llm",
+      "input": "10 100.00 0 5",
+      "purpose": "no discount, tax applied to subtotal",
+      "expected_stdout": "SUBTOTAL=     $1,000.00\nDISCOUNT=         $0.00\nTAX=        $50.00\nTOTAL=     $1,050.00"
+    },
+    {
+      "id": "gen_019",
+      "origin": "llm",
+      "input": "150 20.00 30 9.99",
+      "purpose": "tax rate just below ten percent",
+      "expected_stdout": "SUBTOTAL=     $3,000.00\nDISCOUNT=     $1,050.00\nTAX=       $194.81\nTOTAL=     $2,144.81"
+    },
+    {
+      "id": "gen_006",
+      "origin": "llm",
+      "input": "10 100.00 10 0",
+      "purpose": "discount applied, no tax on subtotal",
+      "expected_stdout": "SUBTOTAL=     $1,000.00\nDISCOUNT=       $100.00\nTAX=         $0.00\nTOTAL=       $900.00"
+    },
+    {
+      "id": "gen_004",
+      "origin": "llm",
+      "input": "101 10.00 0 0",
+      "purpose": "quantity above bulk threshold with extra discount",
+      "expected_stdout": "SUBTOTAL=     $1,010.00\nDISCOUNT=        $50.50\nTAX=         $0.00\nTOTAL=       $959.50"
+    },
+    {
+      "id": "seed_seed_04",
+      "origin": "seed",
+      "input": "1 0.01 0 0",
+      "purpose": "smallest amounts",
+      "expected_stdout": "SUBTOTAL=         $0.01\nDISCOUNT=         $0.00\nTAX=         $0.00\nTOTAL=         $0.01"
+    },
+    {
+      "id": "gen_003",
+      "origin": "llm",
+      "input": "100 10.00 0 0",
+      "purpose": "quantity at bulk threshold adds extra discount",
+      "expected_stdout": "SUBTOTAL=     $1,000.00\nDISCOUNT=        $50.00\nTAX=         $0.00\nTOTAL=       $950.00"
+    },
+    {
+      "id": "gen_017",
+      "origin": "llm",
+      "input": "1 1.00 0.49 0",
+      "purpose": "discount rounding down edge case (<.005)",
+      "expected_stdout": "SUBTOTAL=         $1.00\nDISCOUNT=         $0.00\nTAX=         $0.00\nTOTAL=         $1.00"
+    },
+    {
+      "id": "gen_015",
+      "origin": "llm",
+      "input": "9999 0.40 20 15",
+      "purpose": "maximum quantity with low unit price",
+      "expected_stdout": "SUBTOTAL=     $3,999.60\nDISCOUNT=       $999.90\nTAX=       $449.96\nTOTAL=     $3,449.66"
+    },
+    {
+      "id": "gen_020",
+      "origin": "llm",
+      "input": "150 20.00 30 10.01",
+      "purpose": "tax rate just above ten percent",
+      "expected_stdout": "SUBTOTAL=     $3,000.00\nDISCOUNT=     $1,050.00\nTAX=       $195.20\nTOTAL=     $2,145.20"
+    },
+    {
+      "id": "gen_013",
+      "origin": "llm",
+      "input": "1 0.99 0 0",
+      "purpose": "small price, no discount or tax",
+      "expected_stdout": "SUBTOTAL=         $0.99\nDISCOUNT=         $0.00\nTAX=         $0.00\nTOTAL=         $0.99"
+    }
+  ]
+}

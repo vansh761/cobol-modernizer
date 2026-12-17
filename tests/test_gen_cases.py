@@ -140,6 +140,28 @@ with tempfile.TemporaryDirectory() as tmp:
         ok = "Could not parse" in str(e) and (tmp / "o5" / "candidates_raw.txt").exists()
     check("unparsable reply: raw text saved, clear message", ok)
 
+    # shape modes: signed accepts a leading minus, any accepts free text, strict (default) rejects both
+    def pooled(mode):
+        wd = tmp / ("shape_" + mode); wd.mkdir(exist_ok=True)
+        d, h, _, _ = gen_cases.build(COBOL, SEED, [{"input": "-5.00 03", "purpose": "n"}, {"input": "abc 5", "purpose": "j"}], [], wd, mode)
+        return {c["input"] for c in d + h}
+    check("shape strict: rejects a negative and junk", pooled("strict") & {"-5.00 03", "abc 5"} == set())
+    check("shape signed: accepts the negative, still rejects junk", "-5.00 03" in pooled("signed") and "abc 5" not in pooled("signed"))
+    check("shape any: accepts free text", {"-5.00 03", "abc 5"} <= pooled("any"))
+
+    # per-program hint reaches the prompt only when given
+    seen3 = {}
+    def fake_call3(messages, model, key, max_retries=5, max_tokens=4096):
+        seen3["msgs"] = json.dumps(messages)
+        return {"choices": [{"finish_reason": "stop", "message": {"content": json.dumps(cands[:3])}}]}
+    os.environ["GROQ_API_KEY"] = "gsk_TEST"
+    with contextlib.redirect_stdout(io.StringIO()):
+        run_main([str(COBOL), "--seed", str(SEED), "--out-dir", str(tmp / "o7"), "--hint", "TESTHINT-xyz"], call_groq=fake_call3)
+    check("hint is added to the LLM prompt with the override note", "TESTHINT-xyz" in seen3["msgs"] and "overrides" in seen3["msgs"])
+    with contextlib.redirect_stdout(io.StringIO()):
+        run_main([str(COBOL), "--seed", str(SEED), "--out-dir", str(tmp / "o8")], call_groq=fake_call3)
+    check("no hint -> no program-specific guidance in the prompt", "Program-specific guidance" not in seen3["msgs"])
+
 print("\n" + buf.getvalue())
 print("ALL PASSED" if all(results) else "SOMETHING FAILED: " + "; ".join(FAILED))
 sys.exit(0 if all(results) else 1)

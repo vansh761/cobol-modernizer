@@ -1,0 +1,84 @@
+{
+  "_comment": "Expected outputs are the real stdout of the compiled COBOL program (GnuCOBOL). Inputs come from hand-checked seeds plus LLM proposals; the LLM never saw outputs.",
+  "source_program": "GradeBook.cbl",
+  "set": "dev",
+  "cases": [
+    {
+      "id": "gen_006",
+      "origin": "llm",
+      "input": "81 80 80",
+      "purpose": "Just above B threshold, grade B",
+      "expected_stdout": "TOTAL=0241\nAVERAGE= 80.33\nGRADE=B\nRESULT=PASS"
+    },
+    {
+      "id": "gen_003",
+      "origin": "llm",
+      "input": "91 90 90",
+      "purpose": "Just above A threshold, grade A",
+      "expected_stdout": "TOTAL=0271\nAVERAGE= 90.33\nGRADE=A\nRESULT=PASS"
+    },
+    {
+      "id": "gen_004",
+      "origin": "llm",
+      "input": "80 80 80",
+      "purpose": "Exact B grade, passing result",
+      "expected_stdout": "TOTAL=0240\nAVERAGE= 80.00\nGRADE=B\nRESULT=PASS"
+    },
+    {
+      "id": "gen_018",
+      "origin": "llm",
+      "input": "58 60 61",
+      "purpose": "Average just below 60, fail result",
+      "expected_stdout": "TOTAL=0179\nAVERAGE= 59.67\nGRADE=F\nRESULT=FAIL"
+    },
+    {
+      "id": "gen_014",
+      "origin": "llm",
+      "input": "39 80 80",
+      "purpose": "Score 39 triggers fail despite avg",
+      "expected_stdout": "TOTAL=0199\nAVERAGE= 66.33\nGRADE=D\nRESULT=FAIL"
+    },
+    {
+      "id": "seed_seed_04",
+      "origin": "seed",
+      "input": "60 60 59",
+      "purpose": "average just under the D boundary",
+      "expected_stdout": "TOTAL=0179\nAVERAGE= 59.67\nGRADE=F\nRESULT=FAIL"
+    },
+    {
+      "id": "gen_012",
+      "origin": "llm",
+      "input": "61 60 60",
+      "purpose": "Average just above pass, grade D, pass",
+      "expected_stdout": "TOTAL=0181\nAVERAGE= 60.33\nGRADE=D\nRESULT=PASS"
+    },
+    {
+      "id": "gen_016",
+      "origin": "llm",
+      "input": "100 100 100",
+      "purpose": "All perfect scores, A grade, pass",
+      "expected_stdout": "TOTAL=0300\nAVERAGE=100.00\nGRADE=A\nRESULT=PASS"
+    },
+    {
+      "id": "gen_008",
+      "origin": "llm",
+      "input": "70 70 69",
+      "purpose": "Just below C threshold, grade D",
+      "expected_stdout": "TOTAL=0209\nAVERAGE= 69.67\nGRADE=D\nRESULT=PASS"
+    },
+    {
+      "id": "seed_seed_02",
+      "origin": "seed",
+      "input": "90 90 90",
+      "purpose": "exactly on the A boundary",
+      "expected_stdout": "TOTAL=0270\nAVERAGE= 90.00\nGRADE=A\nRESULT=PASS"
+    },
+    {
+      "id": "gen_007",
+      "origin": "llm",
+      "input": "70 70 70",
+      "purpose": "Exact C grade, passing result",
+      "expected_stdout": "TOTAL=0210\nAVERAGE= 70.00\nGRADE=C\nRESULT=PASS"
+    }
+  ]
+}

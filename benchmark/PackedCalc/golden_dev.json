@@ -1,0 +1,91 @@
+{
+  "_comment": "Expected outputs are the real stdout of the compiled COBOL program (GnuCOBOL). Inputs come from hand-checked seeds plus LLM proposals; the LLM never saw outputs.",
+  "source_program": "PackedCalc.cbl",
+  "set": "dev",
+  "cases": [
+    {
+      "id": "gen_010",
+      "origin": "llm",
+      "input": "0.015 1",
+      "purpose": "product rounding up to .02",
+      "expected_stdout": "SUM=      1.01\nDIFF=     -0.99\nPROD=      0.01\nQUOT=      0.01"
+    },
+    {
+      "id": "seed_seed_03",
+      "origin": "seed",
+      "input": "99999.99 1",
+      "purpose": "sum overflows its field",
+      "expected_stdout": "SUM=OVERFLOW\nDIFF= 99,998.99\nPROD= 99,999.99\nQUOT= 99,999.99"
+    },
+    {
+      "id": "gen_012",
+      "origin": "llm",
+      "input": "-0.015 1",
+      "purpose": "negative rounding up to -.02",
+      "expected_stdout": "SUM=      0.99\nDIFF=     -1.01\nPROD=     -0.01\nQUOT=     -0.01"
+    },
+    {
+      "id": "seed_seed_04",
+      "origin": "seed",
+      "input": "5 0",
+      "purpose": "division by zero",
+      "expected_stdout": "SUM=      5.00\nDIFF=      5.00\nPROD=      0.00\nQUOT=OVERFLOW"
+    },
+    {
+      "id": "gen_006",
+      "origin": "llm",
+      "input": "50000 50000",
+      "purpose": "sum just above max, product overflow",
+      "expected_stdout": "SUM=OVERFLOW\nDIFF=      0.00\nPROD=OVERFLOW\nQUOT=      1.00"
+    },
+    {
+      "id": "gen_014",
+      "origin": "llm",
+      "input": "0.0049 1",
+      "purpose": "product rounding down to .00",
+      "expected_stdout": "SUM=      1.00\nDIFF=     -1.00\nPROD=      0.00\nQUOT=      0.00"
+    },
+    {
+      "id": "gen_019",
+      "origin": "llm",
+      "input": "-99999.99 99999.99",
+      "purpose": "diff overflow, product overflow",
+      "expected_stdout": "SUM=      0.00\nDIFF=OVERFLOW\nPROD=OVERFLOW\nQUOT=     -1.00"
+    },
+    {
+      "id": "gen_017",
+      "origin": "llm",
+      "input": "10000 0.0099",
+      "purpose": "product exact .99, no rounding",
+      "expected_stdout": "SUM= 10,000.00\nDIFF= 10,000.00\nPROD=      0.00\nQUOT=OVERFLOW"
+    },
+    {
+      "id": "gen_002",
+      "origin": "llm",
+      "input": "1 1",
+      "purpose": "simple positive values, no overflow",
+      "expected_stdout": "SUM=      2.00\nDIFF=      0.00\nPROD=      1.00\nQUOT=      1.00"
+    },
+    {
+      "id": "gen_008",
+      "origin": "llm",
+      "input": "12345.67 87654.32",
+      "purpose": "sum at max, product overflow",
+      "expected_stdout": "SUM= 99,999.99\nDIFF=-75,308.65\nPROD=OVERFLOW\nQUOT=      0.14"
+    },
+    {
+      "id": "gen_003",
+      "origin": "llm",
+      "input": "-1 -1",
+      "purpose": "simple negative values, no overflow",
+      "expected_stdout": "SUM=     -2.00\nDIFF=      0.00\nPROD=      1.00\nQUOT=      1.00"
+    },
+    {
+      "id": "gen_007",
+      "origin": "llm",
+      "input": "-50000 -50000",
+      "purpose": "negative sum overflow, product overflow",
+      "expected_stdout": "SUM=OVERFLOW\nDIFF=      0.00\nPROD=OVERFLOW\nQUOT=      1.00"
+    }
+  ]
+}

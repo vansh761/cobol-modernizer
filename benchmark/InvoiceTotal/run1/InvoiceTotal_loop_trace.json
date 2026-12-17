@@ -1,0 +1,80 @@
+{
+  "source": "InvoiceTotal",
+  "model": "openai/gpt-oss-120b",
+  "max_attempts": 4,
+  "dev_set": "/home/vansh100/cobol-modernizer/benchmark/InvoiceTotal/golden_dev.json",
+  "holdout_set": "/home/vansh100/cobol-modernizer/benchmark/InvoiceTotal/golden_holdout.json",
+  "seeded_from": null,
+  "outcome": "success",
+  "attempts_used": 2,
+  "error": null,
+  "holdout": {
+    "passed": 11,
+    "total": 11,
+    "compile_ok": true,
+    "validation_tries": 1,
+    "validation_s": 3.0,
+    "failing_cases": []
+  },
+  "tokens_total": 10247,
+  "wall_time_s": 99.6,
+  "attempts": [
+    {
+      "attempt": 1,
+      "kind": "generate",
+      "file": "/home/vansh100/cobol-modernizer/benchmark/InvoiceTotal/run1/InvoiceTotal_loop_a1.java",
+      "latency_s": 50.35,
+      "prompt_tokens": 934,
+      "completion_tokens": 3982,
+      "finish_reason": "stop",
+      "normalizations": [],
+      "validation_tries": 1,
+      "validation_s": 7.4,
+      "compile_ok": true,
+      "dev_passed": 0,
+      "dev_total": 11,
+      "dev_all_passed": false,
+      "failing_cases": [
+        "gen_011",
+        "seed_seed_03",
+        "gen_008",
+        "seed_seed_02",
+        "seed_seed_01",
+        "gen_010",
+        "gen_018",
+        "gen_016",
+        "gen_002",
+        "gen_014",
+        "gen_009"
+      ],
+      "suspected_hardcoding": [],
+      "feedback_chars": 1961,
+      "first_failure": {
+        "case_id": "gen_011",
+        "input": "50 123.45 12.34 7.89",
+        "expected": "SUBTOTAL=     $6,172.50\nDISCOUNT=       $761.69\nTAX=       $426.91\nTOTAL=     $5,837.72",
+        "actual": "SUBTOTAL=$$$6,1,7,2.50$$$$$\nDISCOUNT=$$$7,6,1.69$$$$$\nTAX=$$$4,2,6.91$$$$$\nTOTAL=$$$5,8,3,7.72$$$$$"
+      }
+    },
+    {
+      "attempt": 2,
+      "kind": "repair",
+      "file": "/home/vansh100/cobol-modernizer/benchmark/InvoiceTotal/run1/InvoiceTotal_loop_a2.java",
+      "latency_s": 35.87,
+      "prompt_tokens": 2339,
+      "completion_tokens": 2992,
+      "finish_reason": "stop",
+      "normalizations": [],
+      "temperature": 0.25,
+      "validation_tries": 1,
+      "validation_s": 3.1,
+      "compile_ok": true,
+      "dev_passed": 11,
+      "dev_total": 11,
+      "dev_all_passed": true,
+      "failing_cases": [],
+      "suspected_hardcoding": [],
+      "feedback_chars": 0
+    }
+  ]
+}

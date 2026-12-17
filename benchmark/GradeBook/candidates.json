@@ -1,0 +1,82 @@
+[
+  {
+    "input": "90 90 90",
+    "purpose": "Exact A grade, passing result"
+  },
+  {
+    "input": "90 90 89",
+    "purpose": "Just below A threshold, grade B"
+  },
+  {
+    "input": "91 90 90",
+    "purpose": "Just above A threshold, grade A"
+  },
+  {
+    "input": "80 80 80",
+    "purpose": "Exact B grade, passing result"
+  },
+  {
+    "input": "80 80 79",
+    "purpose": "Just below B threshold, grade C"
+  },
+  {
+    "input": "81 80 80",
+    "purpose": "Just above B threshold, grade B"
+  },
+  {
+    "input": "70 70 70",
+    "purpose": "Exact C grade, passing result"
+  },
+  {
+    "input": "70 70 69",
+    "purpose": "Just below C threshold, grade D"
+  },
+  {
+    "input": "71 70 70",
+    "purpose": "Just above C threshold, grade C"
+  },
+  {
+    "input": "60 60 60",
+    "purpose": "Exact D grade, passing result"
+  },
+  {
+    "input": "60 60 59",
+    "purpose": "Average just below pass, grade F, fail"
+  },
+  {
+    "input": "61 60 60",
+    "purpose": "Average just above pass, grade D, pass"
+  },
+  {
+    "input": "40 80 80",
+    "purpose": "Score exactly 40, passes low-score check"
+  },
+  {
+    "input": "39 80 80",
+    "purpose": "Score 39 triggers fail despite avg"
+  },
+  {
+    "input": "0 0 0",
+    "purpose": "All zeros, fail and grade F"
+  },
+  {
+    "input": "100 100 100",
+    "purpose": "All perfect scores, A grade, pass"
+  },
+  {
+    "input": "85 72 91",
+    "purpose": "Typical mixed scores, B grade, pass"
+  },
+  {
+    "input": "58 60 61",
+    "purpose": "Average just below 60, fail result"
+  },
+  {
+    "input": "95 95 40",
+    "purpose": "Low acceptable score 40, overall pass"
+  },
+  {
+    "input": "1 0 0",
+    "purpose": "Minimal non-zero scores, fail due low values"
+  }
+]

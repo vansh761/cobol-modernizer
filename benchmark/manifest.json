@@ -1,0 +1,119 @@
+{
+  "_comment": "Benchmark programs. Paths are relative to the repository root. 'shape' controls how LLM-proposed inputs must resemble the seeds (strict | signed | any). 'hint' is extra guidance for the test-input generator. Expected outputs always come from the real COBOL.",
+  "programs": [
+    {
+      "name": "BonusCalc",
+      "cobol": "samples/cobol/BonusCalc.cbl",
+      "seed": "samples/cobol/golden_outputs.json",
+      "candidates": "samples/cobol/candidates.json",
+      "quirks": [
+        "9999999.99 15"
+      ],
+      "shape": "strict",
+      "difficulty": "medium",
+      "features": [
+        "nested IF",
+        "ROUNDED",
+        "numeric-edited PIC",
+        "silent overflow quirk (quarantined)"
+      ]
+    },
+    {
+      "name": "FizzBuzz",
+      "cobol": "benchmark/FizzBuzz/FizzBuzz.cbl",
+      "seed": "benchmark/FizzBuzz/seed.json",
+      "shape": "strict",
+      "difficulty": "easy",
+      "features": [
+        "PERFORM VARYING",
+        "EVALUATE",
+        "DIVIDE REMAINDER",
+        "TRIM / edited PIC"
+      ],
+      "hint": "Input is a single integer N between 1 and 100. Include N values around multiples of 3, 5 and 15 (for example 3, 4, 5, 14, 15, 16, 30) and a larger value such as 100."
+    },
+    {
+      "name": "GradeBook",
+      "cobol": "benchmark/GradeBook/GradeBook.cbl",
+      "seed": "benchmark/GradeBook/seed.json",
+      "shape": "strict",
+      "difficulty": "easy",
+      "features": [
+        "EVALUATE TRUE",
+        "ROUNDED average",
+        "leading zeros on DISPLAY",
+        "pass/fail rule"
+      ],
+      "hint": "Scores are integers from 0 to 100. The average is total/3, so put the totals right at each grade boundary: 270 and 269, 240 and 239, 210 and 209, 180 and 179. Also include a score of exactly 40 and of 39, an all-zero case and an all-100 case."
+    },
+    {
+      "name": "DayOfYear",
+      "cobol": "benchmark/DayOfYear/DayOfYear.cbl",
+      "seed": "benchmark/DayOfYear/seed.json",
+      "shape": "strict",
+      "difficulty": "medium",
+      "features": [
+        "REDEFINES + OCCURS table",
+        "leap-year rule",
+        "date validation",
+        "PERFORM VARYING"
+      ],
+      "hint": "Format is: year month day. Include leap years (2024, 2000), non-leap century years (1900, 2100), the last day of months of length 28, 29, 30 and 31, the first and last day of the year, and INVALID dates (month 0 or 13, day 0, day 32, February 29 in a non-leap year, April 31)."
+    },
+    {
+      "name": "StringTools",
+      "cobol": "benchmark/StringTools/StringTools.cbl",
+      "seed": "benchmark/StringTools/seed.json",
+      "shape": "any",
+      "difficulty": "medium",
+      "features": [
+        "intrinsic functions",
+        "INSPECT TALLYING / REPLACING",
+        "reference modification",
+        "fixed-length fields"
+      ],
+      "hint": "Input is free text of up to 40 characters with single spaces between words and no leading or trailing spaces. Include a single word, several words, all upper case, mixed case, only vowels, no vowels, digits and punctuation, and a string close to 40 characters."
+    },
+    {
+      "name": "InvoiceTotal",
+      "cobol": "benchmark/InvoiceTotal/InvoiceTotal.cbl",
+      "seed": "benchmark/InvoiceTotal/seed.json",
+      "shape": "strict",
+      "difficulty": "hard",
+      "features": [
+        "floating currency edit ($$$,$$$,$$9.99)",
+        "rounded percentages",
+        "bulk-discount threshold"
+      ],
+      "hint": "Format: qty unit_price discount_pct tax_pct. qty 1-9999, unit_price 0.01-99999.99, discount_pct 0-90 (the program adds 5 when qty is 100 or more, and the total discount must stay below 100), tax_pct 0-50, percentages with up to 2 decimals. Include qty 99, 100 and 101 (the bulk threshold), zero discount, zero tax, fractional percentages that need rounding, and large totals, but keep qty times unit_price below 4,000,000."
+    },
+    {
+      "name": "PackedCalc",
+      "cobol": "benchmark/PackedCalc/PackedCalc.cbl",
+      "seed": "benchmark/PackedCalc/seed.json",
+      "shape": "signed",
+      "difficulty": "hard",
+      "features": [
+        "COMP-3 packed decimal",
+        "ON SIZE ERROR",
+        "floating minus edit",
+        "ROUNDED divide"
+      ],
+      "hint": "Format: a b, each a signed decimal with up to 2 decimals between -99999.99 and 99999.99. Negative numbers are valid. Overflow is intentional and handled by the program (ON SIZE ERROR), so include inputs whose sum, difference, product or quotient exceed 99999.99, plus division by zero, zero operands, and values whose product needs rounding."
+    },
+    {
+      "name": "LoanEmi",
+      "cobol": "benchmark/LoanEmi/LoanEmi.cbl",
+      "seed": "benchmark/LoanEmi/seed.json",
+      "shape": "strict",
+      "difficulty": "hard",
+      "features": [
+        "compound-interest COMPUTE with **",
+        "intermediate precision (truncation on store)",
+        "zero-rate branch",
+        "edited PIC"
+      ],
+      "hint": "Format: principal annual_rate months. principal from 1,000 to 50,000,000; annual_rate from 0 to 24 (include 0; higher rates overflow the program's growth-factor field); months from 1 to 360. Include months 1, 12, 60 and 360, small and large principals, and fractional rates such as 7.25 and 10.99."
+    }
+  ]
+}

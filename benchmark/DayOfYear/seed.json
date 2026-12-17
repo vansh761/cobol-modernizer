@@ -1,0 +1,36 @@
+{
+  "_comment": "Inputs hand-chosen; expected outputs captured by running the compiled COBOL program.",
+  "source_program": "DayOfYear.cbl",
+  "cases": [
+    {
+      "id": "seed_01",
+      "input": "2024 3 1",
+      "expected_stdout": "LEAP=Y\nDAY-OF-YEAR=061\nDAYS-LEFT=305",
+      "why_this_matters": "leap year, after February"
+    },
+    {
+      "id": "seed_02",
+      "input": "2023 3 1",
+      "expected_stdout": "LEAP=N\nDAY-OF-YEAR=060\nDAYS-LEFT=305",
+      "why_this_matters": "non-leap year"
+    },
+    {
+      "id": "seed_03",
+      "input": "2024 2 29",
+      "expected_stdout": "LEAP=Y\nDAY-OF-YEAR=060\nDAYS-LEFT=306",
+      "why_this_matters": "leap day"
+    },
+    {
+      "id": "seed_04",
+      "input": "2023 2 29",
+      "expected_stdout": "INVALID DATE",
+      "why_this_matters": "invalid date"
+    },
+    {
+      "id": "seed_05",
+      "input": "2024 12 31",
+      "expected_stdout": "LEAP=Y\nDAY-OF-YEAR=366\nDAYS-LEFT=000",
+      "why_this_matters": "last day of a leap year"
+    }
+  ]
+}

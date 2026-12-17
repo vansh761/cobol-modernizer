@@ -1,0 +1,82 @@
+[
+  {
+    "input": "1",
+    "purpose": "Test minimum N value, single iteration"
+  },
+  {
+    "input": "2",
+    "purpose": "Just below first multiple of three"
+  },
+  {
+    "input": "3",
+    "purpose": "Exact multiple of three, Fizz output"
+  },
+  {
+    "input": "4",
+    "purpose": "Just above three, not multiple of five"
+  },
+  {
+    "input": "5",
+    "purpose": "Exact multiple of five, Buzz output"
+  },
+  {
+    "input": "6",
+    "purpose": "Multiple of three, not five, Fizz output"
+  },
+  {
+    "input": "7",
+    "purpose": "Typical number not multiple of three or five"
+  },
+  {
+    "input": "9",
+    "purpose": "Multiple of three, should display Fizz"
+  },
+  {
+    "input": "10",
+    "purpose": "Multiple of five, should display Buzz"
+  },
+  {
+    "input": "14",
+    "purpose": "One less than fifteen, no special output"
+  },
+  {
+    "input": "15",
+    "purpose": "Multiple of both three and five, FizzBuzz"
+  },
+  {
+    "input": "16",
+    "purpose": "Just above fifteen, regular number output"
+  },
+  {
+    "input": "29",
+    "purpose": "One less than thirty, regular number"
+  },
+  {
+    "input": "30",
+    "purpose": "Multiple of fifteen, FizzBuzz output"
+  },
+  {
+    "input": "31",
+    "purpose": "Just above thirty, regular number"
+  },
+  {
+    "input": "45",
+    "purpose": "Another multiple of fifteen, FizzBuzz"
+  },
+  {
+    "input": "50",
+    "purpose": "Multiple of five, should display Buzz"
+  },
+  {
+    "input": "60",
+    "purpose": "Multiple of fifteen, should display FizzBuzz"
+  },
+  {
+    "input": "99",
+    "purpose": "High value not multiple of three or five"
+  },
+  {
+    "input": "100",
+    "purpose": "Maximum N value, includes multiple of five"
+  }
+]
