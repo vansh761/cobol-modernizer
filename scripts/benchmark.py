@@ -92,6 +92,24 @@ def ensure_cases(entry: dict, out: Path, n: int, regen: bool):
     return True, kept
 
 
+def holdout_failure(out: Path, hr):
+    """Held-out failures are stored as case ids only; recover input and expected from the golden file.
+    The model's actual output is not recorded at held-out time, so it stays None."""
+    names = (hr or {}).get("failing_cases") or []
+    if not names:
+        return None
+    first = names[0]
+    first = first.get("id") if isinstance(first, dict) else first
+    try:
+        cases = json.loads((out / "golden_holdout.json").read_text())["cases"]
+    except (OSError, ValueError, KeyError):
+        return {"input": f"(case {first})", "expected": None, "actual": None}
+    for c in cases:
+        if c.get("id") == first:
+            return {"input": c.get("input"), "expected": c.get("expected_stdout"), "actual": None}
+    return {"input": f"(case {first}, not found in golden file)", "expected": None, "actual": None}
+
+
 def summarize(entry: dict, run: int, trace_path: Path, out: Path, code: int, log_text: str) -> dict:
     row = {"program": entry["name"], "run": run, "difficulty": entry.get("difficulty", ""),
            "features": entry.get("features", [])}
@@ -120,7 +138,8 @@ def summarize(entry: dict, run: int, trace_path: Path, out: Path, code: int, log
         validation_s_total=round(sum(a.get("validation_s", 0) or 0 for a in atts)
                                  + ((hr or {}).get("validation_s", 0) or 0), 1),
         model=t.get("model"), error=t.get("error"),
-        last_failure=(atts[-1].get("first_failure") if atts and t["outcome"] != "success" else None))
+        last_failure=((atts[-1].get("first_failure") or holdout_failure(out, hr))
+                      if atts and t["outcome"] != "success" else None))
     return row
 
 
@@ -173,11 +192,12 @@ def write_report(rows: list, path: Path):
     if bad:
         L += ["", "## What went wrong", ""]
         for r in bad:
-            L.append(f"### {r['program']}: {r['outcome']} after {r['attempts_used']} attempt(s)")
+            L.append(f"### {r['program']} (run {r['run']}): {r['outcome']} after {r['attempts_used']} attempt(s)")
             lf = r.get("last_failure")
             if lf:
                 L += ["", f"First failing case of the last attempt (input `{lf.get('input')}`):", "", "```",
-                      "expected: " + repr(lf.get("expected")), "actual:   " + repr(lf.get("actual")), "```"]
+                      "expected: " + repr(lf.get("expected")), ("actual:   " + repr(lf["actual"]) if lf.get("actual") is not None
+                       else "actual:   (not recorded for held-out cases; rerun validate.py on the final attempt)"), "```"]
             L.append("")
     if errored:
         L += ["", "## Runs that errored (not counted as failures)", ""]

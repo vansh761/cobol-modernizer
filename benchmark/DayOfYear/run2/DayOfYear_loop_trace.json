@@ -1,0 +1,88 @@
+{
+  "source": "DayOfYear",
+  "model": "openai/gpt-oss-120b",
+  "max_attempts": 4,
+  "dev_set": "/home/vansh100/cobol-modernizer/benchmark/DayOfYear/golden_dev.json",
+  "holdout_set": "/home/vansh100/cobol-modernizer/benchmark/DayOfYear/golden_holdout.json",
+  "seeded_from": null,
+  "outcome": "success",
+  "attempts_used": 2,
+  "error": null,
+  "holdout": {
+    "passed": 12,
+    "total": 12,
+    "compile_ok": true,
+    "validation_tries": 1,
+    "validation_s": 2.2,
+    "failing_cases": []
+  },
+  "tokens_total": 6237,
+  "wall_time_s": 23.2,
+  "attempts": [
+    {
+      "attempt": 1,
+      "kind": "generate",
+      "file": "/home/vansh100/cobol-modernizer/benchmark/DayOfYear/run2/DayOfYear_loop_a1.java",
+      "latency_s": 3.81,
+      "prompt_tokens": 1161,
+      "completion_tokens": 1373,
+      "finish_reason": "stop",
+      "normalizations": [],
+      "validation_tries": 1,
+      "validation_s": 11.3,
+      "compile_ok": true,
+      "dev_passed": 5,
+      "dev_total": 12,
+      "dev_all_passed": false,
+      "failing_cases": [
+        "seed_seed_02",
+        "seed_seed_03",
+        "gen_007",
+        "gen_020",
+        "gen_002",
+        "seed_seed_05",
+        "seed_seed_01"
+      ],
+      "suspected_hardcoding": [
+        "gen_015",
+        "gen_017",
+        "seed_seed_04",
+        "gen_012",
+        "gen_014"
+      ],
+      "feedback_chars": 1361,
+      "first_failure": {
+        "case_id": "seed_seed_02",
+        "input": "2023 3 1",
+        "expected": "LEAP=N\nDAY-OF-YEAR=060\nDAYS-LEFT=305",
+        "actual": "LEAP=N\nDAY-OF-YEAR=60\nDAYS-LEFT=305"
+      }
+    },
+    {
+      "attempt": 2,
+      "kind": "repair",
+      "file": "/home/vansh100/cobol-modernizer/benchmark/DayOfYear/run2/DayOfYear_loop_a2.java",
+      "latency_s": 3.81,
+      "prompt_tokens": 2433,
+      "completion_tokens": 1270,
+      "finish_reason": "stop",
+      "normalizations": [],
+      "temperature": 0.25,
+      "validation_tries": 1,
+      "validation_s": 2.1,
+      "compile_ok": true,
+      "dev_passed": 12,
+      "dev_total": 12,
+      "dev_all_passed": true,
+      "failing_cases": [],
+      "suspected_hardcoding": [
+        "gen_015",
+        "gen_017",
+        "seed_seed_04",
+        "gen_012",
+        "gen_014"
+      ],
+      "feedback_chars": 0
+    }
+  ]
+}

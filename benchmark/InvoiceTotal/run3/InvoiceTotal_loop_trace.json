@@ -1,0 +1,42 @@
+{
+  "source": "InvoiceTotal",
+  "model": "openai/gpt-oss-120b",
+  "max_attempts": 4,
+  "dev_set": "/home/vansh100/cobol-modernizer/benchmark/InvoiceTotal/golden_dev.json",
+  "holdout_set": "/home/vansh100/cobol-modernizer/benchmark/InvoiceTotal/golden_holdout.json",
+  "seeded_from": null,
+  "outcome": "success",
+  "attempts_used": 1,
+  "error": null,
+  "holdout": {
+    "passed": 11,
+    "total": 11,
+    "compile_ok": true,
+    "validation_tries": 1,
+    "validation_s": 3.4,
+    "failing_cases": []
+  },
+  "tokens_total": 3555,
+  "wall_time_s": 49.9,
+  "attempts": [
+    {
+      "attempt": 1,
+      "kind": "generate",
+      "file": "/home/vansh100/cobol-modernizer/benchmark/InvoiceTotal/run3/InvoiceTotal_loop_a1.java",
+      "latency_s": 20.24,
+      "prompt_tokens": 934,
+      "completion_tokens": 2621,
+      "finish_reason": "stop",
+      "normalizations": [],
+      "validation_tries": 1,
+      "validation_s": 26.3,
+      "compile_ok": true,
+      "dev_passed": 11,
+      "dev_total": 11,
+      "dev_all_passed": true,
+      "failing_cases": [],
+      "suspected_hardcoding": [],
+      "feedback_chars": 0
+    }
+  ]
+}

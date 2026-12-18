@@ -1,0 +1,81 @@
+{
+  "source": "LoanEmi",
+  "model": "openai/gpt-oss-120b",
+  "max_attempts": 4,
+  "dev_set": "/home/vansh100/cobol-modernizer/benchmark/LoanEmi/golden_dev.json",
+  "holdout_set": "/home/vansh100/cobol-modernizer/benchmark/LoanEmi/golden_holdout.json",
+  "seeded_from": null,
+  "outcome": "dev_passed_holdout_failed",
+  "attempts_used": 2,
+  "error": null,
+  "holdout": {
+    "passed": 9,
+    "total": 10,
+    "compile_ok": true,
+    "validation_tries": 1,
+    "validation_s": 2.1,
+    "failing_cases": [
+      "seed_seed_02"
+    ]
+  },
+  "tokens_total": 7911,
+  "wall_time_s": 52.0,
+  "attempts": [
+    {
+      "attempt": 1,
+      "kind": "generate",
+      "file": "/home/vansh100/cobol-modernizer/benchmark/LoanEmi/run3/LoanEmi_loop_a1.java",
+      "latency_s": 17.62,
+      "prompt_tokens": 914,
+      "completion_tokens": 2451,
+      "finish_reason": "stop",
+      "normalizations": [],
+      "validation_tries": 1,
+      "validation_s": 7.0,
+      "compile_ok": true,
+      "dev_passed": 0,
+      "dev_total": 10,
+      "dev_all_passed": false,
+      "failing_cases": [
+        "seed_seed_01",
+        "gen_007",
+        "gen_004",
+        "gen_019",
+        "gen_005",
+        "gen_017",
+        "gen_020",
+        "seed_seed_03",
+        "gen_010",
+        "gen_006"
+      ],
+      "suspected_hardcoding": [],
+      "feedback_chars": 1635,
+      "first_failure": {
+        "case_id": "seed_seed_01",
+        "input": "500000 8.5 60",
+        "expected": "EMI=     10,258.26\nTOTAL=    615,495.60\nINTEREST=    115,495.60",
+        "actual": "EMI=      10,258.26\nTOTAL=     615,495.60\nINTEREST=     115,495.60"
+      }
+    },
+    {
+      "attempt": 2,
+      "kind": "repair",
+      "file": "/home/vansh100/cobol-modernizer/benchmark/LoanEmi/run3/LoanEmi_loop_a2.java",
+      "latency_s": 23.31,
+      "prompt_tokens": 2362,
+      "completion_tokens": 2184,
+      "finish_reason": "stop",
+      "normalizations": [],
+      "temperature": 0.25,
+      "validation_tries": 1,
+      "validation_s": 2.0,
+      "compile_ok": true,
+      "dev_passed": 10,
+      "dev_total": 10,
+      "dev_all_passed": true,
+      "failing_cases": [],
+      "suspected_hardcoding": [],
+      "feedback_chars": 0
+    }
+  ]
+}

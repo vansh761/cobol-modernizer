@@ -87,7 +87,11 @@
     "validation_s_total": 20.4,
     "model": "openai/gpt-oss-120b",
     "error": null,
-    "last_failure": null
+    "last_failure": {
+      "input": "1 0 0",
+      "expected": "TOTAL=0001\nAVERAGE=  0.33\nGRADE=F\nRESULT=FAIL",
+      "actual": null
+    }
   },
   {
     "program": "DayOfYear",
@@ -238,6 +242,496 @@
     "validation_s_total": 17.2,
     "model": "openai/gpt-oss-120b",
     "error": null,
+    "last_failure": {
+      "input": "100000 0 12",
+      "expected": "EMI=      8,333.33\nTOTAL=     99,999.96\nINTEREST=          0.04",
+      "actual": null
+    }
+  },
+  {
+    "program": "BonusCalc",
+    "run": 2,
+    "difficulty": "medium",
+    "features": [
+      "nested IF",
+      "ROUNDED",
+      "numeric-edited PIC",
+      "silent overflow quirk (quarantined)"
+    ],
+    "cases_dev": 12,
+    "cases_holdout": 11,
+    "outcome": "success",
+    "attempts_used": 1,
+    "first_try_success": true,
+    "attempt1_dev": [
+      12,
+      12
+    ],
+    "holdout": [
+      11,
+      11
+    ],
+    "tokens_total": 3179,
+    "wall_time_s": 47.3,
+    "validation_s_total": 41.0,
+    "model": "openai/gpt-oss-120b",
+    "error": null,
     "last_failure": null
+  },
+  {
+    "program": "BonusCalc",
+    "run": 3,
+    "difficulty": "medium",
+    "features": [
+      "nested IF",
+      "ROUNDED",
+      "numeric-edited PIC",
+      "silent overflow quirk (quarantined)"
+    ],
+    "cases_dev": 12,
+    "cases_holdout": 11,
+    "outcome": "success",
+    "attempts_used": 1,
+    "first_try_success": true,
+    "attempt1_dev": [
+      12,
+      12
+    ],
+    "holdout": [
+      11,
+      11
+    ],
+    "tokens_total": 3186,
+    "wall_time_s": 14.9,
+    "validation_s_total": 10.0,
+    "model": "openai/gpt-oss-120b",
+    "error": null,
+    "last_failure": null
+  },
+  {
+    "program": "FizzBuzz",
+    "run": 2,
+    "difficulty": "easy",
+    "features": [
+      "PERFORM VARYING",
+      "EVALUATE",
+      "DIVIDE REMAINDER",
+      "TRIM / edited PIC"
+    ],
+    "cases_dev": 10,
+    "cases_holdout": 10,
+    "outcome": "success",
+    "attempts_used": 1,
+    "first_try_success": true,
+    "attempt1_dev": [
+      10,
+      10
+    ],
+    "holdout": [
+      10,
+      10
+    ],
+    "tokens_total": 1635,
+    "wall_time_s": 9.9,
+    "validation_s_total": 7.2,
+    "model": "openai/gpt-oss-120b",
+    "error": null,
+    "last_failure": null
+  },
+  {
+    "program": "FizzBuzz",
+    "run": 3,
+    "difficulty": "easy",
+    "features": [
+      "PERFORM VARYING",
+      "EVALUATE",
+      "DIVIDE REMAINDER",
+      "TRIM / edited PIC"
+    ],
+    "cases_dev": 10,
+    "cases_holdout": 10,
+    "outcome": "success",
+    "attempts_used": 1,
+    "first_try_success": true,
+    "attempt1_dev": [
+      10,
+      10
+    ],
+    "holdout": [
+      10,
+      10
+    ],
+    "tokens_total": 1468,
+    "wall_time_s": 21.5,
+    "validation_s_total": 18.9,
+    "model": "openai/gpt-oss-120b",
+    "error": null,
+    "last_failure": null
+  },
+  {
+    "program": "GradeBook",
+    "run": 2,
+    "difficulty": "easy",
+    "features": [
+      "EVALUATE TRUE",
+      "ROUNDED average",
+      "leading zeros on DISPLAY",
+      "pass/fail rule"
+    ],
+    "cases_dev": 11,
+    "cases_holdout": 10,
+    "outcome": "success",
+    "attempts_used": 1,
+    "first_try_success": true,
+    "attempt1_dev": [
+      11,
+      11
+    ],
+    "holdout": [
+      10,
+      10
+    ],
+    "tokens_total": 3087,
+    "wall_time_s": 28.3,
+    "validation_s_total": 22.9,
+    "model": "openai/gpt-oss-120b",
+    "error": null,
+    "last_failure": null
+  },
+  {
+    "program": "GradeBook",
+    "run": 3,
+    "difficulty": "easy",
+    "features": [
+      "EVALUATE TRUE",
+      "ROUNDED average",
+      "leading zeros on DISPLAY",
+      "pass/fail rule"
+    ],
+    "cases_dev": 11,
+    "cases_holdout": 10,
+    "outcome": "success",
+    "attempts_used": 1,
+    "first_try_success": true,
+    "attempt1_dev": [
+      11,
+      11
+    ],
+    "holdout": [
+      10,
+      10
+    ],
+    "tokens_total": 2973,
+    "wall_time_s": 27.5,
+    "validation_s_total": 22.7,
+    "model": "openai/gpt-oss-120b",
+    "error": null,
+    "last_failure": null
+  },
+  {
+    "program": "DayOfYear",
+    "run": 2,
+    "difficulty": "medium",
+    "features": [
+      "REDEFINES + OCCURS table",
+      "leap-year rule",
+      "date validation",
+      "PERFORM VARYING"
+    ],
+    "cases_dev": 12,
+    "cases_holdout": 12,
+    "outcome": "success",
+    "attempts_used": 2,
+    "first_try_success": false,
+    "attempt1_dev": [
+      5,
+      12
+    ],
+    "holdout": [
+      12,
+      12
+    ],
+    "tokens_total": 6237,
+    "wall_time_s": 23.2,
+    "validation_s_total": 15.6,
+    "model": "openai/gpt-oss-120b",
+    "error": null,
+    "last_failure": null
+  },
+  {
+    "program": "DayOfYear",
+    "run": 3,
+    "difficulty": "medium",
+    "features": [
+      "REDEFINES + OCCURS table",
+      "leap-year rule",
+      "date validation",
+      "PERFORM VARYING"
+    ],
+    "cases_dev": 12,
+    "cases_holdout": 12,
+    "outcome": "success",
+    "attempts_used": 2,
+    "first_try_success": false,
+    "attempt1_dev": [
+      5,
+      12
+    ],
+    "holdout": [
+      12,
+      12
+    ],
+    "tokens_total": 6333,
+    "wall_time_s": 25.1,
+    "validation_s_total": 10.6,
+    "model": "openai/gpt-oss-120b",
+    "error": null,
+    "last_failure": null
+  },
+  {
+    "program": "StringTools",
+    "run": 2,
+    "difficulty": "medium",
+    "features": [
+      "intrinsic functions",
+      "INSPECT TALLYING / REPLACING",
+      "reference modification",
+      "fixed-length fields"
+    ],
+    "cases_dev": 11,
+    "cases_holdout": 10,
+    "outcome": "success",
+    "attempts_used": 2,
+    "first_try_success": false,
+    "attempt1_dev": [
+      1,
+      11
+    ],
+    "holdout": [
+      10,
+      10
+    ],
+    "tokens_total": 5506,
+    "wall_time_s": 41.6,
+    "validation_s_total": 14.4,
+    "model": "openai/gpt-oss-120b",
+    "error": null,
+    "last_failure": null
+  },
+  {
+    "program": "StringTools",
+    "run": 3,
+    "difficulty": "medium",
+    "features": [
+      "intrinsic functions",
+      "INSPECT TALLYING / REPLACING",
+      "reference modification",
+      "fixed-length fields"
+    ],
+    "cases_dev": 11,
+    "cases_holdout": 10,
+    "outcome": "success",
+    "attempts_used": 2,
+    "first_try_success": false,
+    "attempt1_dev": [
+      1,
+      11
+    ],
+    "holdout": [
+      10,
+      10
+    ],
+    "tokens_total": 6043,
+    "wall_time_s": 44.7,
+    "validation_s_total": 15.8,
+    "model": "openai/gpt-oss-120b",
+    "error": null,
+    "last_failure": null
+  },
+  {
+    "program": "InvoiceTotal",
+    "run": 2,
+    "difficulty": "hard",
+    "features": [
+      "floating currency edit ($$$,$$$,$$9.99)",
+      "rounded percentages",
+      "bulk-discount threshold"
+    ],
+    "cases_dev": 11,
+    "cases_holdout": 11,
+    "outcome": "success",
+    "attempts_used": 2,
+    "first_try_success": false,
+    "attempt1_dev": [
+      0,
+      11
+    ],
+    "holdout": [
+      11,
+      11
+    ],
+    "tokens_total": 8901,
+    "wall_time_s": 69.8,
+    "validation_s_total": 31.2,
+    "model": "openai/gpt-oss-120b",
+    "error": null,
+    "last_failure": null
+  },
+  {
+    "program": "InvoiceTotal",
+    "run": 3,
+    "difficulty": "hard",
+    "features": [
+      "floating currency edit ($$$,$$$,$$9.99)",
+      "rounded percentages",
+      "bulk-discount threshold"
+    ],
+    "cases_dev": 11,
+    "cases_holdout": 11,
+    "outcome": "success",
+    "attempts_used": 1,
+    "first_try_success": true,
+    "attempt1_dev": [
+      11,
+      11
+    ],
+    "holdout": [
+      11,
+      11
+    ],
+    "tokens_total": 3555,
+    "wall_time_s": 49.9,
+    "validation_s_total": 29.7,
+    "model": "openai/gpt-oss-120b",
+    "error": null,
+    "last_failure": null
+  },
+  {
+    "program": "PackedCalc",
+    "run": 2,
+    "difficulty": "hard",
+    "features": [
+      "COMP-3 packed decimal",
+      "ON SIZE ERROR",
+      "floating minus edit",
+      "ROUNDED divide"
+    ],
+    "cases_dev": 12,
+    "cases_holdout": 11,
+    "outcome": "success",
+    "attempts_used": 3,
+    "first_try_success": false,
+    "attempt1_dev": [
+      0,
+      12
+    ],
+    "holdout": [
+      11,
+      11
+    ],
+    "tokens_total": 17173,
+    "wall_time_s": 111.3,
+    "validation_s_total": 25.5,
+    "model": "openai/gpt-oss-120b",
+    "error": null,
+    "last_failure": null
+  },
+  {
+    "program": "PackedCalc",
+    "run": 3,
+    "difficulty": "hard",
+    "features": [
+      "COMP-3 packed decimal",
+      "ON SIZE ERROR",
+      "floating minus edit",
+      "ROUNDED divide"
+    ],
+    "cases_dev": 12,
+    "cases_holdout": 11,
+    "outcome": "success",
+    "attempts_used": 3,
+    "first_try_success": false,
+    "attempt1_dev": [
+      8,
+      12
+    ],
+    "holdout": [
+      11,
+      11
+    ],
+    "tokens_total": 14089,
+    "wall_time_s": 112.5,
+    "validation_s_total": 20.0,
+    "model": "openai/gpt-oss-120b",
+    "error": null,
+    "last_failure": null
+  },
+  {
+    "program": "LoanEmi",
+    "run": 2,
+    "difficulty": "hard",
+    "features": [
+      "compound-interest COMPUTE with **",
+      "intermediate precision (truncation on store)",
+      "zero-rate branch",
+      "edited PIC"
+    ],
+    "cases_dev": 10,
+    "cases_holdout": 10,
+    "outcome": "dev_passed_holdout_failed",
+    "attempts_used": 2,
+    "first_try_success": false,
+    "attempt1_dev": [
+      0,
+      10
+    ],
+    "holdout": [
+      9,
+      10
+    ],
+    "tokens_total": 8459,
+    "wall_time_s": 62.4,
+    "validation_s_total": 21.8,
+    "model": "openai/gpt-oss-120b",
+    "error": null,
+    "last_failure": {
+      "input": "100000 0 12",
+      "expected": "EMI=      8,333.33\nTOTAL=     99,999.96\nINTEREST=          0.04",
+      "actual": null
+    }
+  },
+  {
+    "program": "LoanEmi",
+    "run": 3,
+    "difficulty": "hard",
+    "features": [
+      "compound-interest COMPUTE with **",
+      "intermediate precision (truncation on store)",
+      "zero-rate branch",
+      "edited PIC"
+    ],
+    "cases_dev": 10,
+    "cases_holdout": 10,
+    "outcome": "dev_passed_holdout_failed",
+    "attempts_used": 2,
+    "first_try_success": false,
+    "attempt1_dev": [
+      0,
+      10
+    ],
+    "holdout": [
+      9,
+      10
+    ],
+    "tokens_total": 7911,
+    "wall_time_s": 52.0,
+    "validation_s_total": 11.1,
+    "model": "openai/gpt-oss-120b",
+    "error": null,
+    "last_failure": {
+      "input": "100000 0 12",
+      "expected": "EMI=      8,333.33\nTOTAL=     99,999.96\nINTEREST=          0.04",
+      "actual": null
+    }
   }
 ]

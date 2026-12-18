@@ -1,0 +1,125 @@
+{
+  "source": "PackedCalc",
+  "model": "openai/gpt-oss-120b",
+  "max_attempts": 4,
+  "dev_set": "/home/vansh100/cobol-modernizer/benchmark/PackedCalc/golden_dev.json",
+  "holdout_set": "/home/vansh100/cobol-modernizer/benchmark/PackedCalc/golden_holdout.json",
+  "seeded_from": null,
+  "outcome": "success",
+  "attempts_used": 3,
+  "error": null,
+  "holdout": {
+    "passed": 11,
+    "total": 11,
+    "compile_ok": true,
+    "validation_tries": 1,
+    "validation_s": 6.7,
+    "failing_cases": []
+  },
+  "tokens_total": 14089,
+  "wall_time_s": 112.5,
+  "attempts": [
+    {
+      "attempt": 1,
+      "kind": "generate",
+      "file": "/home/vansh100/cobol-modernizer/benchmark/PackedCalc/run3/PackedCalc_loop_a1.java",
+      "latency_s": 25.09,
+      "prompt_tokens": 829,
+      "completion_tokens": 2870,
+      "finish_reason": "stop",
+      "normalizations": [],
+      "validation_tries": 1,
+      "validation_s": 7.6,
+      "compile_ok": true,
+      "dev_passed": 8,
+      "dev_total": 12,
+      "dev_all_passed": false,
+      "failing_cases": [
+        "gen_010",
+        "gen_012",
+        "gen_014",
+        "gen_017"
+      ],
+      "suspected_hardcoding": [
+        "seed_seed_03",
+        "seed_seed_04",
+        "gen_006",
+        "gen_019",
+        "gen_017",
+        "gen_008",
+        "gen_007"
+      ],
+      "feedback_chars": 1584,
+      "first_failure": {
+        "case_id": "gen_010",
+        "input": "0.015 1",
+        "expected": "SUM=      1.01\nDIFF=     -0.99\nPROD=      0.01\nQUOT=      0.01",
+        "actual": "SUM=      1.01\nDIFF=     -0.98\nPROD=      0.02\nQUOT=      0.02"
+      }
+    },
+    {
+      "attempt": 2,
+      "kind": "repair",
+      "file": "/home/vansh100/cobol-modernizer/benchmark/PackedCalc/run3/PackedCalc_loop_a2.java",
+      "latency_s": 24.43,
+      "prompt_tokens": 2324,
+      "completion_tokens": 3209,
+      "finish_reason": "stop",
+      "normalizations": [],
+      "temperature": 0.25,
+      "validation_tries": 1,
+      "validation_s": 3.0,
+      "compile_ok": true,
+      "dev_passed": 11,
+      "dev_total": 12,
+      "dev_all_passed": false,
+      "failing_cases": [
+        "gen_012"
+      ],
+      "suspected_hardcoding": [
+        "seed_seed_03",
+        "seed_seed_04",
+        "gen_006",
+        "gen_019",
+        "gen_017",
+        "gen_008",
+        "gen_007"
+      ],
+      "feedback_chars": 469,
+      "first_failure": {
+        "case_id": "gen_012",
+        "input": "-0.015 1",
+        "expected": "SUM=      0.99\nDIFF=     -1.01\nPROD=     -0.01\nQUOT=     -0.01",
+        "actual": "SUM=      0.98\nDIFF=     -1.02\nPROD=     -0.02\nQUOT=     -0.02"
+      }
+    },
+    {
+      "attempt": 3,
+      "kind": "repair",
+      "file": "/home/vansh100/cobol-modernizer/benchmark/PackedCalc/run3/PackedCalc_loop_a3.java",
+      "latency_s": 43.05,
+      "prompt_tokens": 1946,
+      "completion_tokens": 2911,
+      "finish_reason": "stop",
+      "normalizations": [],
+      "temperature": 0.4,
+      "validation_tries": 1,
+      "validation_s": 2.7,
+      "compile_ok": true,
+      "dev_passed": 12,
+      "dev_total": 12,
+      "dev_all_passed": true,
+      "failing_cases": [],
+      "suspected_hardcoding": [
+        "seed_seed_03",
+        "seed_seed_04",
+        "gen_006",
+        "gen_019",
+        "gen_017",
+        "gen_008",
+        "gen_007"
+      ],
+      "feedback_chars": 0
+    }
+  ]
+}

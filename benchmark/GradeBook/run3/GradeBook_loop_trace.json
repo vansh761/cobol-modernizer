@@ -1,0 +1,42 @@
+{
+  "source": "GradeBook",
+  "model": "openai/gpt-oss-120b",
+  "max_attempts": 4,
+  "dev_set": "/home/vansh100/cobol-modernizer/benchmark/GradeBook/golden_dev.json",
+  "holdout_set": "/home/vansh100/cobol-modernizer/benchmark/GradeBook/golden_holdout.json",
+  "seeded_from": null,
+  "outcome": "success",
+  "attempts_used": 1,
+  "error": null,
+  "holdout": {
+    "passed": 10,
+    "total": 10,
+    "compile_ok": true,
+    "validation_tries": 1,
+    "validation_s": 2.2,
+    "failing_cases": []
+  },
+  "tokens_total": 2973,
+  "wall_time_s": 27.5,
+  "attempts": [
+    {
+      "attempt": 1,
+      "kind": "generate",
+      "file": "/home/vansh100/cobol-modernizer/benchmark/GradeBook/run3/GradeBook_loop_a1.java",
+      "latency_s": 4.76,
+      "prompt_tokens": 914,
+      "completion_tokens": 2059,
+      "finish_reason": "stop",
+      "normalizations": [],
+      "validation_tries": 1,
+      "validation_s": 20.5,
+      "compile_ok": true,
+      "dev_passed": 11,
+      "dev_total": 11,
+      "dev_all_passed": true,
+      "failing_cases": [],
+      "suspected_hardcoding": [],
+      "feedback_chars": 0
+    }
+  ]
+}

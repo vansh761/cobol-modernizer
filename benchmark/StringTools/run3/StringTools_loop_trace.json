@@ -1,0 +1,83 @@
+{
+  "source": "StringTools",
+  "model": "openai/gpt-oss-120b",
+  "max_attempts": 4,
+  "dev_set": "/home/vansh100/cobol-modernizer/benchmark/StringTools/golden_dev.json",
+  "holdout_set": "/home/vansh100/cobol-modernizer/benchmark/StringTools/golden_holdout.json",
+  "seeded_from": null,
+  "outcome": "success",
+  "attempts_used": 2,
+  "error": null,
+  "holdout": {
+    "passed": 10,
+    "total": 10,
+    "compile_ok": true,
+    "validation_tries": 1,
+    "validation_s": 2.0,
+    "failing_cases": []
+  },
+  "tokens_total": 6043,
+  "wall_time_s": 44.7,
+  "attempts": [
+    {
+      "attempt": 1,
+      "kind": "generate",
+      "file": "/home/vansh100/cobol-modernizer/benchmark/StringTools/run3/StringTools_loop_a1.java",
+      "latency_s": 12.35,
+      "prompt_tokens": 727,
+      "completion_tokens": 1843,
+      "finish_reason": "stop",
+      "normalizations": [],
+      "validation_tries": 1,
+      "validation_s": 11.4,
+      "compile_ok": true,
+      "dev_passed": 1,
+      "dev_total": 11,
+      "dev_all_passed": false,
+      "failing_cases": [
+        "gen_010",
+        "gen_014",
+        "seed_seed_01",
+        "gen_008",
+        "gen_011",
+        "gen_018",
+        "gen_013",
+        "gen_009",
+        "seed_seed_02",
+        "gen_017"
+      ],
+      "suspected_hardcoding": [
+        "seed_seed_02"
+      ],
+      "feedback_chars": 1811,
+      "first_failure": {
+        "case_id": "gen_010",
+        "input": "Hello, World!",
+        "expected": "UPPER=HELLO, WORLD!\nREVERSED=!dlroW ,olleH\nLENGTH=13\nVOWELS=03\nDASHED=Hello,-World!",
+        "actual": "UPPER=HELLO, WORLD!\nREVERSED=!dlroW ,olleH\nLENGTH=13\nVOWELS=3\nDASHED=Hello,-World!"
+      }
+    },
+    {
+      "attempt": 2,
+      "kind": "repair",
+      "file": "/home/vansh100/cobol-modernizer/benchmark/StringTools/run3/StringTools_loop_a2.java",
+      "latency_s": 16.55,
+      "prompt_tokens": 2002,
+      "completion_tokens": 1471,
+      "finish_reason": "stop",
+      "normalizations": [],
+      "temperature": 0.25,
+      "validation_tries": 1,
+      "validation_s": 2.4,
+      "compile_ok": true,
+      "dev_passed": 11,
+      "dev_total": 11,
+      "dev_all_passed": true,
+      "failing_cases": [],
+      "suspected_hardcoding": [
+        "seed_seed_02"
+      ],
+      "feedback_chars": 0
+    }
+  ]
+}
