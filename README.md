@@ -118,7 +118,33 @@ python3 scripts/benchmark.py --report-only      # rebuild benchmark/RESULTS.md f
 
 How to read the numbers: a run is a **first-try success** only if attempt 1 passes both the dev set and the held-out set. A run that errored (rate limit, sandbox failure) is retried next time and is never counted as a failure of the model. Everything that did not pass is listed in `RESULTS.md` with the first failing case (expected vs actual). Hints in `benchmark/manifest.json` keep generated inputs inside each program's field capacities, so a failure means the translation was wrong and not that the legacy program was fed garbage. Test inputs are never allowed to leak expected outputs to the model.
 
-Scope, stated plainly: eight small programs. Small programs say little about full mainframe systems, and one run per program is a sample, not a rate. The hard programs test legacy numeric semantics and are expected to fail sometimes; those failures are the interesting part of the report. The free Groq tier allows roughly one request a minute, so a full run takes on the order of an hour.
+### Results
+
+8 programs x 3 runs, model `openai/gpt-oss-120b`. Expected outputs come from the real compiled GnuCOBOL program; the held-out half of the cases is never shown to the model. Full table and failure details: `benchmark/RESULTS.md`.
+
+| | Runs passing |
+|---|---|
+| First attempt (dev + held-out) | 9 / 24 (38%) |
+| After self-correction (dev + held-out) | 19 / 24 (79%) |
+| Dev tests only, ignoring held-out | 23 / 24 (96%) |
+
+By difficulty, the final pass rate was easy 5/6, medium 9/9, hard 5/9; the first-attempt pass rate was easy 5/6, medium 3/9, hard 1/9. Repair turned 10 first-attempt failures into passes. Four repairs passed every dev test and still failed held-out, so reporting dev results alone would have overstated success by 17 percentage points (96% vs 79%, two views of the same 24 runs).
+
+**What failed**
+
+- **LoanEmi (0/3):** the same held-out case fails in all three runs (`100000 0 12`). The result field is unsigned (`PIC 9(9)V99`), so COBOL prints `INTEREST= 0.04` where the Java prints `-0.04`. The truncated monthly payment leaves the total 0.04 short of the principal, so the Java is arguably the mathematically correct one: this benchmark scores bug-for-bug equivalence with the legacy program. No dev case has a 0% rate (the lowest is 3.33), so the repair loop never sees the failure. That is a coverage gap in test generation, not something the model was shown and missed.
+- **GradeBook (1 of 3 runs):** edit-picture leading zero (`0.33` printed as `.33`). It did not recur in the other runs.
+- **PackedCalc (1 of 3 runs exhausted):** truncation vs rounding on a `MOVE` to a 2-decimal field. The other two runs repaired it.
+- **DayOfYear and StringTools:** attempt 1 failed dev in all three runs of each (5/12 and 1/11 dev cases passed), and repair fixed both every time. This weakness is stable, not random.
+
+**Limitations**
+
+- Eight small programs I wrote, three runs each, one model. Runs are not independent (same prompts, same cached test cases), so treat the percentages as indicative, not as confidence intervals.
+- Wall-clock times include free-tier rate-limit waits and are not a speed measure. One pass over the eight programs takes roughly ten minutes.
+- Token counts cover the migration loop only, not test-input generation.
+- Held-out failures record the case id but not the model's actual output. To see it, rerun `scripts/validate.py` on the final attempt in `benchmark/<Program>/run<N>/`.
+- Small programs say little about full mainframe systems.
+
 
 ## Setup
 
@@ -139,6 +165,6 @@ entirely local and free.
 - [x] **M1** — Core loop, no LLM: AST/compile validation + Docker sandbox + golden-output diffing, proven by hand
 - [x] **M2** — LLM generation, single pass (Groq free tier). Attempt 1 compiled but failed 0/5: the model changed a string literal (`"SALARY="` → `"SALARY= "`) and justified it with a false claim about COBOL's DISPLAY. Business logic was correct; only behavioral diffing against real COBOL output caught it.
 - [x] **M3** — Automated test generation grounded in real COBOL: an LLM proposes inputs (never sees outputs), the compiled legacy program produces the expected outputs, cases are split into dev / held-out sets, and legacy quirks (e.g. silent PIC overflow) are quarantined for a human decision
-- [x] **M4** — Self-correction loop (LangGraph) with a held-out set. Real run: a failing LLM attempt (0/12 dev cases) was repaired in one iteration to 12/12 dev and 11/11 held-out (trace: `samples/java/generated/seeded/`). One program so far; benchmark numbers come in M5.
-- [ ] **M5** — Benchmark over 8 COBOL programs of increasing difficulty (`python3 scripts/benchmark.py`). Runner, programs and tests are built; the first full run has not happened yet, so no results are claimed here.
+- [x] **M4** — Self-correction loop (LangGraph) with a held-out set. Real run: a failing LLM attempt (0/12 dev cases) was repaired in one iteration to 12/12 dev and 11/11 held-out (trace: `samples/java/generated/seeded/`). Benchmark numbers over eight programs are in M5.
+- [x] **M5** — Benchmark over 8 COBOL programs x 3 runs: 38% first-attempt pass, 79% after self-correction, 96% if only dev tests were counted (see Benchmark > Results).
 - [ ] **M6** — Polish + final README
