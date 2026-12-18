@@ -146,6 +146,15 @@ By difficulty, the final pass rate was easy 5/6, medium 9/9, hard 5/9; the first
 - Small programs say little about full mainframe systems.
 
 
+## Known limitations and future work
+
+- **Test generation misses boundary inputs.** The LLM proposes inputs, and nothing asks it for edge values such as a 0% rate. LoanEmi fails 3 of 3 runs on exactly such a case (`100000 0 12`), which appears only in the held-out set, so the repair loop never sees it. Planned: ask the generator for boundary values explicitly and report that as a separate "v2" benchmark row, so the v1 numbers stay as they are.
+- **Held-out failures do not record the model's actual output**, only the case id. `loop.py` should store it at held-out time.
+- **Legacy defects are a human decision.** The benchmark scores bug-for-bug equivalence (LoanEmi's unsigned sign loss, BonusCalc's silent overflow, which is quarantined in `golden_quirks.json`). A real migration would choose per quirk whether to replicate or fix it.
+- **Scope of supported COBOL.** Single-file programs that read stdin and print to stdout. Copybooks, file I/O, CICS, DB2 and JCL are not handled.
+- **This is a command-line pipeline, not a hosted service.** There is no web interface or API for uploading COBOL.
+- **Small, non-independent sample.** Eight programs, three runs, one model.
+
 ## Setup
 
 ```bash
