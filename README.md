@@ -1,5 +1,7 @@
 # COBOL → Java Modernization Agent
 
+**Result:** on 8 COBOL programs x 3 runs, an LLM migration to Java passed on the first attempt in 38% of runs and in 79% after a self-correction loop, scored against the output of the real compiled COBOL program. Counting only the dev tests would have reported 96%: a held-out set the model never sees caught four repairs that fit the dev examples and were wrong. One program (LoanEmi) fails in all three runs on a legacy unsigned-field quirk. Eight small programs I wrote, three runs each, one model; details and limitations below.
+
 An AI-driven code modernization pipeline: ingests legacy COBOL, migrates it
 to modern Java, and proves the migration preserves business logic by
 diffing behavior against the *actual running* legacy program - not just
@@ -116,7 +118,7 @@ python3 scripts/benchmark.py --repeat 3         # the LLM is not deterministic; 
 python3 scripts/benchmark.py --report-only      # rebuild benchmark/RESULTS.md from results.json
 ```
 
-How to read the numbers: a run is a **first-try success** only if attempt 1 passes both the dev set and the held-out set. A run that errored (rate limit, sandbox failure) is retried next time and is never counted as a failure of the model. Everything that did not pass is listed in `RESULTS.md` with the first failing case (expected vs actual). Hints in `benchmark/manifest.json` keep generated inputs inside each program's field capacities, so a failure means the translation was wrong and not that the legacy program was fed garbage. Test inputs are never allowed to leak expected outputs to the model.
+How to read the numbers: a run is a **first-try success** only if attempt 1 passes both the dev set and the held-out set. A run that errored (rate limit, sandbox failure) is retried next time and is never counted as a failure of the model. Everything that did not pass is listed in `RESULTS.md` with the first failing case (expected vs actual). Hints in `benchmark/manifest.json` keep generated inputs inside each program's field capacities, so a failure means the Java did not match the legacy output and not that the legacy program was fed garbage. Test inputs are never allowed to leak expected outputs to the model.
 
 ### Results
 
@@ -176,4 +178,4 @@ entirely local and free.
 - [x] **M3** — Automated test generation grounded in real COBOL: an LLM proposes inputs (never sees outputs), the compiled legacy program produces the expected outputs, cases are split into dev / held-out sets, and legacy quirks (e.g. silent PIC overflow) are quarantined for a human decision
 - [x] **M4** — Self-correction loop (LangGraph) with a held-out set. Real run: a failing LLM attempt (0/12 dev cases) was repaired in one iteration to 12/12 dev and 11/11 held-out (trace: `samples/java/generated/seeded/`). Benchmark numbers over eight programs are in M5.
 - [x] **M5** — Benchmark over 8 COBOL programs x 3 runs: 38% first-attempt pass, 79% after self-correction, 96% if only dev tests were counted (see Benchmark > Results).
-- [ ] **M6** — Polish + final README
+- [x] **M6** — Polish + final README (summary, results, limitations, future work)
